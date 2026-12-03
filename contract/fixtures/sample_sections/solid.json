@@ -1,0 +1,12 @@
+{
+  "section": "solid",
+  "status": "OK",
+  "duration_ms": 420,
+  "summary": {
+    "counts_by_rule": {"SOLID_DIP": 1, "SOLID_OCP": 1}
+  },
+  "findings": [
+    {"fingerprint": "d708c56a44a39198e1f7870db928746e7284b11e", "category": "solid", "rule_id": "SOLID_DIP", "severity": "low", "confidence": "medium", "file": "src/services/order_service.py", "line_start": 14, "line_end": 20, "symbol": "OrderService", "message": "Possible dependency-inversion problem", "evidence": {"constructed_in_init": ["OrderRepository", "EmailClient"]}},
+    {"fingerprint": "6b986f5187a69ba569559117b85cb01edfa04c2d", "category": "solid", "rule_id": "SOLID_OCP", "severity": "low", "confidence": "low", "file": "src/services/pricing.py", "line_start": 8, "line_end": 41, "symbol": "price_for", "message": "Possible open-closed problem", "evidence": {"typecheck_chain": 6}}
+  ]
+}

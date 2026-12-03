@@ -1,0 +1,16 @@
+{
+  "section": "duplicate",
+  "status": "OK",
+  "duration_ms": 420,
+  "summary": {
+    "group_count": 2,
+    "duplicated_function_count": 4,
+    "groups": [{"group_id": "g1", "kind": "exact", "size_lines": 18, "locations": [{"file": "src/routes/users.py", "symbol": "validate_email", "line_start": 10, "line_end": 27}, {"file": "src/routes/orders.py", "symbol": "validate_email", "line_start": 14, "line_end": 31}]}, {"group_id": "g2", "kind": "near", "size_lines": 12, "locations": [{"file": "src/services/user_service.py", "symbol": "fmt_user", "line_start": 50, "line_end": 61}, {"file": "src/services/order_service.py", "symbol": "fmt_order", "line_start": 90, "line_end": 101}]}]
+  },
+  "findings": [
+    {"fingerprint": "973bc0d2772fed4032ba3f249ef7324375198d31", "category": "duplicate", "rule_id": "DUPLICATE_FUNCTION_EXACT", "severity": "medium", "confidence": "high", "file": "src/routes/users.py", "line_start": 10, "line_end": 27, "symbol": "validate_email", "message": "Exact duplicate function", "evidence": {"group_id": "g1", "other_location": {"file": "src/routes/orders.py", "symbol": "validate_email", "line_start": 14, "line_end": 31}}},
+    {"fingerprint": "b9233186f57926aa36ad03e40c21e98f10ac71d7", "category": "duplicate", "rule_id": "DUPLICATE_FUNCTION_EXACT", "severity": "medium", "confidence": "high", "file": "src/routes/orders.py", "line_start": 14, "line_end": 31, "symbol": "validate_email", "message": "Exact duplicate function", "evidence": {"group_id": "g1", "other_location": {"file": "src/routes/users.py", "symbol": "validate_email", "line_start": 10, "line_end": 27}}},
+    {"fingerprint": "5cc1dd0dcc3ec0fc15b27578529c0c9581afb41b", "category": "duplicate", "rule_id": "DUPLICATE_FUNCTION_NEAR", "severity": "low", "confidence": "medium", "file": "src/services/user_service.py", "line_start": 50, "line_end": 61, "symbol": "fmt_user", "message": "Near-duplicate function", "evidence": {"group_id": "g2", "other_location": {"file": "src/services/order_service.py", "symbol": "fmt_order", "line_start": 90, "line_end": 101}}},
+    {"fingerprint": "04c7d725701d054b7fcf05475644e66ff95f1ab8", "category": "duplicate", "rule_id": "DUPLICATE_FUNCTION_NEAR", "severity": "low", "confidence": "low", "file": "src/services/order_service.py", "line_start": 90, "line_end": 101, "symbol": "fmt_order", "message": "Near-duplicate function", "evidence": {"group_id": "g2", "other_location": {"file": "src/services/user_service.py", "symbol": "fmt_user", "line_start": 50, "line_end": 61}}}
+  ]
+}

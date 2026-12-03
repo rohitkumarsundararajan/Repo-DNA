@@ -1,0 +1,13 @@
+{
+  "section": "security",
+  "status": "PARTIAL",
+  "reason": "code-pattern rules cover Python and JS/TS only",
+  "duration_ms": 3100,
+  "summary": {
+    "counts_by_severity": {"info": 0, "low": 0, "medium": 0, "high": 0, "critical": 1},
+    "tools": {"semgrep": "SKIPPED", "gitleaks": "OK"}
+  },
+  "findings": [
+    {"fingerprint": "f80be2c2eccb58519979df7686df70638ca62833", "category": "security", "rule_id": "SECURITY_HARDCODED_SECRET", "severity": "critical", "confidence": "high", "file": "src/config.js", "line_start": 4, "line_end": 4, "symbol": "", "message": "Potential hardcoded secret", "evidence": {"file": "src/config.js", "line": 4, "rule_id": "SECURITY_HARDCODED_SECRET", "tool": "gitleaks"}}
+  ]
+}

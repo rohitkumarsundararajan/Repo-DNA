@@ -1,0 +1,12 @@
+{
+  "section": "pattern",
+  "status": "OK",
+  "duration_ms": 420,
+  "summary": {
+    "patterns": [{"name": "repository", "confidence": "high", "evidence_files": ["src/db/order_repository.py", "src/db/user_repository.py"]}, {"name": "dependency_injection", "confidence": "low", "evidence_files": ["src/services/user_service.py"]}]
+  },
+  "findings": [
+    {"fingerprint": "43feb6354bd0d103539372213bb1bf75f2d4ce21", "category": "pattern", "rule_id": "PATTERN_REPOSITORY", "severity": "info", "confidence": "high", "file": "src/db/order_repository.py", "line_start": 5, "line_end": 60, "symbol": "OrderRepository", "message": "Repository pattern detected", "evidence": {"methods": ["find", "save"]}},
+    {"fingerprint": "2d5de81feac69856d6a0099dc32e2b180198b085", "category": "pattern", "rule_id": "PATTERN_DEPENDENCY_INJECTION", "severity": "info", "confidence": "low", "file": "src/services/user_service.py", "line_start": 6, "line_end": 12, "symbol": "UserService", "message": "Dependency injection detected", "evidence": {"injected": ["UserRepository"]}}
+  ]
+}

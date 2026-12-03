@@ -1,0 +1,11 @@
+{
+  "section": "debt",
+  "status": "OK",
+  "duration_ms": 60,
+  "summary": {
+    "score": 68.0,
+    "breakdown": {"architecture": 80, "duplication": 62, "complexity": 55, "testing": 48, "dependencies": 85, "documentation": 70},
+    "top_files": [{"file": "src/services/order_service.py", "risk_score": 91.0, "reasons": ["god class", "high complexity", "no linked test"]}, {"file": "src/db/queries.py", "risk_score": 78.5, "reasons": ["sql injection pattern", "no linked test"]}, {"file": "src/routes/orders.py", "risk_score": 66.0, "reasons": ["duplicate function", "deep nesting"]}, {"file": "src/services/user_service.py", "risk_score": 58.0, "reasons": ["near duplicate"]}, {"file": "src/config.py", "risk_score": 55.0, "reasons": ["hardcoded secret"]}, {"file": "src/routes/users.py", "risk_score": 49.5, "reasons": ["duplicate function"]}, {"file": "src/services/pricing.py", "risk_score": 40.0, "reasons": ["long type-check chain"]}, {"file": "src/utils/legacy.py", "risk_score": 33.0, "reasons": ["possibly unused"]}, {"file": "src/db/models.py", "risk_score": 20.0, "reasons": ["high fan-in"]}, {"file": "src/app.py", "risk_score": 12.0, "reasons": ["low comment density"]}]
+  },
+  "findings": []
+}
