@@ -1,0 +1,12 @@
+{
+  "section": "strength",
+  "status": "OK",
+  "duration_ms": 35,
+  "summary": {
+    "count": 2
+  },
+  "findings": [
+    {"fingerprint": "5af73f0fb043ba0d00a5b22c90f15da302a6d1c5", "category": "strength", "rule_id": "STRENGTH_NO_CYCLES", "severity": "info", "confidence": "high", "file": "", "line_start": null, "line_end": null, "symbol": "", "message": "No circular dependencies", "evidence": {"source_section": "core", "detail": "0 dependency cycles"}},
+    {"fingerprint": "cb8e4ba454e8edd099a2b245888a4463bfd6639b", "category": "strength", "rule_id": "STRENGTH_DB_ISOLATED", "severity": "info", "confidence": "high", "file": "", "line_start": null, "line_end": null, "symbol": "", "message": "Database access isolated", "evidence": {"source_section": "pattern", "detail": "All SQL sits in src/db", "files": ["src/db/order_repository.py"]}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "section": "security",
+  "status": "OK",
+  "duration_ms": 6200,
+  "summary": {
+    "counts_by_severity": {"info": 0, "low": 1, "medium": 0, "high": 1, "critical": 1},
+    "tools": {"semgrep": "OK", "gitleaks": "OK"}
+  },
+  "findings": [
+    {"fingerprint": "ff5287d4cb61b12d6c5000b31c3a89eec639f0f6", "category": "security", "rule_id": "SECURITY_HARDCODED_SECRET", "severity": "critical", "confidence": "high", "file": "src/config.py", "line_start": 12, "line_end": 12, "symbol": "", "message": "Potential hardcoded secret", "evidence": {"file": "src/config.py", "line": 12, "rule_id": "SECURITY_HARDCODED_SECRET", "tool": "gitleaks"}},
+    {"fingerprint": "5059a76122d8e989138bfde3f22820fd3520b3bc", "category": "security", "rule_id": "SECURITY_SQL_INJECTION", "severity": "high", "confidence": "medium", "file": "src/db/queries.py", "line_start": 33, "line_end": 35, "symbol": "find_orders", "message": "Potential SQL injection", "evidence": {"file": "src/db/queries.py", "line": 33, "rule_id": "SECURITY_SQL_INJECTION", "tool": "semgrep"}},
+    {"fingerprint": "e01171a64f01aaa88e55a556fe43576cfb9f3729", "category": "security", "rule_id": "SECURITY_HARDCODED_SECRET", "severity": "low", "confidence": "low", "file": "tests/test_auth.py", "line_start": 9, "line_end": 9, "symbol": "", "message": "Potential hardcoded secret", "evidence": {"file": "tests/test_auth.py", "line": 9, "rule_id": "SECURITY_HARDCODED_SECRET", "tool": "gitleaks"}}
+  ]
+}

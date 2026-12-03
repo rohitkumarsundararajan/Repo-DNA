@@ -1,0 +1,14 @@
+{
+  "section": "smell",
+  "status": "OK",
+  "duration_ms": 420,
+  "summary": {
+    "counts_by_rule": {"SMELL_GOD_CLASS": 1, "SMELL_LONG_METHOD": 1, "SMELL_ORPHAN_FILE": 1, "SMELL_FEATURE_ENVY": 1}
+  },
+  "findings": [
+    {"fingerprint": "ec8bc39a095591499114ed5aeed6299396a1f7f4", "category": "smell", "rule_id": "SMELL_GOD_CLASS", "severity": "medium", "confidence": "high", "file": "src/services/order_service.py", "line_start": 10, "line_end": 210, "symbol": "OrderService", "message": "God class", "evidence": {"methods": 24, "attributes": 15, "threshold_methods": 20}},
+    {"fingerprint": "36930b15400c0c74d0c3b80a6c33a913c5188af4", "category": "smell", "rule_id": "SMELL_LONG_METHOD", "severity": "medium", "confidence": "high", "file": "src/services/order_service.py", "line_start": 40, "line_end": 120, "symbol": "create_order", "message": "Long method", "evidence": {"loc": 81, "threshold": 50}},
+    {"fingerprint": "ae7ceecfd2b2ce07e802b5445235ab82477ae9be", "category": "smell", "rule_id": "SMELL_ORPHAN_FILE", "severity": "low", "confidence": "medium", "file": "src/utils/legacy.py", "line_start": null, "line_end": null, "symbol": "", "message": "Possibly unused file", "evidence": {"imported_by": 0}},
+    {"fingerprint": "c0d0c2060986ae91c28098ce45876b67b18d4460", "category": "smell", "rule_id": "SMELL_FEATURE_ENVY", "severity": "low", "confidence": "low", "file": "src/routes/orders.py", "line_start": 22, "line_end": 40, "symbol": "build_summary", "message": "Possible feature envy", "evidence": {"foreign_accesses": 7}}
+  ]
+}
