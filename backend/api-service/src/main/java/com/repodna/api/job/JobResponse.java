@@ -1,6 +1,8 @@
 package com.repodna.api.job;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.repodna.api.section.SectionProgress;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -13,7 +15,11 @@ public record JobResponse(
         @JsonProperty("repo_url") String repoUrl,
         @JsonProperty("error") String error,
         @JsonProperty("created_at") Instant createdAt,
-        @JsonProperty("finished_at") Instant finishedAt
+        @JsonProperty("finished_at") Instant finishedAt,
+        // The section fields are filled for a single job only and left out of the job list.
+        @JsonInclude(JsonInclude.Include.NON_NULL) @JsonProperty("sections_complete") Integer sectionsComplete,
+        @JsonInclude(JsonInclude.Include.NON_NULL) @JsonProperty("sections_total") Integer sectionsTotal,
+        @JsonInclude(JsonInclude.Include.NON_NULL) @JsonProperty("partial") Boolean partial
 ) {
 
     public static JobResponse from(Job job) {
@@ -24,6 +30,14 @@ public record JobResponse(
                 job.getRepoUrl(),
                 job.getError(),
                 job.getCreatedAt(),
-                job.getFinishedAt());
+                job.getFinishedAt(),
+                null,
+                null,
+                null);
+    }
+
+    public JobResponse withProgress(SectionProgress progress) {
+        return new JobResponse(jobId, status, sourceType, repoUrl, error, createdAt, finishedAt,
+                progress.complete(), progress.total(), progress.partial());
     }
 }

@@ -1,6 +1,7 @@
 package com.repodna.api.result;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.repodna.api.section.SectionIngestionService;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -21,13 +22,16 @@ public class ResultIngestionService {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final ResultSchemaValidator validator;
+    private final SectionIngestionService sectionService;
 
     public ResultIngestionService(JdbcTemplate jdbc,
                                   PlatformTransactionManager transactionManager,
-                                  ResultSchemaValidator validator) {
+                                  ResultSchemaValidator validator,
+                                  SectionIngestionService sectionService) {
         this.jdbc = jdbc;
         this.tx = new TransactionTemplate(transactionManager);
         this.validator = validator;
+        this.sectionService = sectionService;
     }
 
     // ---------- status callback ----------
@@ -129,6 +133,9 @@ public class ResultIngestionService {
                 scores.path("architecture_dna").decimalValue(),
                 scores.path("code_dna").decimalValue(),
                 scores.path("quality_dna").decimalValue());
+
+        // The intelligence sections start as PENDING in the same transaction.
+        sectionService.createPendingSections(jobId);
     }
 
     // ---------- helpers ----------

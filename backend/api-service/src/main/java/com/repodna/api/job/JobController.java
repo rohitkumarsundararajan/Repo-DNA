@@ -1,6 +1,7 @@
 package com.repodna.api.job;
 
 import jakarta.validation.Valid;
+import com.repodna.api.section.SectionQueryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,9 +25,11 @@ import java.util.UUID;
 public class JobController {
 
     private final JobService jobService;
+    private final SectionQueryService sectionQueryService;
 
-    public JobController(JobService jobService) {
+    public JobController(JobService jobService, SectionQueryService sectionQueryService) {
         this.jobService = jobService;
+        this.sectionQueryService = sectionQueryService;
     }
 
     /** Submit a repo by URL: JSON body {"repo_url": "https://github.com/owner/repo"}. */
@@ -56,7 +59,8 @@ public class JobController {
     @GetMapping("/{id}")
     public JobResponse get(@PathVariable UUID id, Authentication authentication) {
         Long userId = jobService.currentUserId(authentication);
-        return JobResponse.from(jobService.getOwnedJob(id, userId));
+        Job job = jobService.getOwnedJob(id, userId);
+        return JobResponse.from(job).withProgress(sectionQueryService.progress(job));
     }
 
     /** Local 400 handler so this task compiles without touching GlobalExceptionHandler. */
