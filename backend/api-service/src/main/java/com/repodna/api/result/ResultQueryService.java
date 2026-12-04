@@ -4,6 +4,7 @@ import com.repodna.api.common.ResourceNotFoundException;
 import com.repodna.api.job.Job;
 import com.repodna.api.job.JobService;
 import com.repodna.api.job.JobStatus;
+import com.repodna.api.section.SectionQueryService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -21,13 +22,16 @@ public class ResultQueryService {
     private final JobService jobService;
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
+    private final SectionQueryService sectionQueryService;
 
     public ResultQueryService(JobService jobService,
                               JdbcTemplate jdbcTemplate,
-                              ObjectMapper objectMapper) {
+                              ObjectMapper objectMapper,
+                              SectionQueryService sectionQueryService) {
         this.jobService = jobService;
         this.jdbcTemplate = jdbcTemplate;
         this.objectMapper = objectMapper;
+        this.sectionQueryService = sectionQueryService;
     }
 
     /** Full stored result JSON. */
@@ -70,7 +74,7 @@ public class ResultQueryService {
                         rs.getInt("max_nesting")),
                 job.getId(), HOTSPOT_LIMIT);
 
-        return new DashboardResponse(scores, hotspots);
+        return new DashboardResponse(scores, hotspots, sectionQueryService.debtScore(job.getId()));
     }
 
     // ---- helpers ----

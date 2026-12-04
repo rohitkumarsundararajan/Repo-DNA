@@ -75,7 +75,7 @@ Order: severity (critical first), then file, then `line_start`, then id.
 }
 ```
 
-Until the debt section is OK: `score` is null, `breakdown` is null and `top_files` is `[]`. Higher score = healthier.
+Until the debt section is OK or PARTIAL: `score` is null, `breakdown` is null and `top_files` is `[]`. With PARTIAL the score is shown and `status` says so. Higher score = healthier.
 
 ### GET /jobs/{id}/sections/{section} (SectionResponse)
 
@@ -83,12 +83,12 @@ Until the debt section is OK: `score` is null, `breakdown` is null and `top_file
 {"job_id": "uuid", "section": "test", "status": "OK", "reason": null, "duration_ms": 130, "summary": { "...": "summary keys of that section" }}
 ```
 
-Works for all 9 sections. Not finished yet: returns the status with `summary` set to `{}` (no 409).
+Works for all 9 sections. Not finished yet: returns the status with `summary` set to `{}` (no 409). A finished job without section rows (Phase 1 or failed job) reports `SKIPPED`.
 
 ## Additive changes to Phase 1 endpoints
 
 - `GET /jobs/{id}` adds `sections_complete` (int), `sections_total` (int) and `partial` (true if any section is PARTIAL or FAILED)
-- `GET /jobs/{id}/dashboard` adds `debt` (the score, or null until the debt section is OK)
+- `GET /jobs/{id}/dashboard` adds `debt` (the score, or null until the debt section is OK or PARTIAL)
 - Low-confidence findings never count in dashboard numbers
 - `POST /jobs` can return 429 with a `Retry-After` header (seconds) and a message that names the limit (hourly submit limit or active-job cap)
 
