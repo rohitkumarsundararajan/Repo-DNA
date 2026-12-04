@@ -39,6 +39,88 @@ TEST_FILE_PATTERNS = (
 DOC_THRESHOLDS: dict[str, int | float] = {}
 TEST_THRESHOLDS: dict[str, int | float] = {}
 
+# Smell, SOLID and critical-file numbers (Venky). Every number says why it was chosen.
+# Tune after the real-repo validation (task 10).
+SMELL_THRESHOLDS = {
+    "long_method": {
+        # 60 lines is more than one screen of logic; a common "split this function" limit.
+        "loc": 60,
+        # A shorter function is also flagged when it is complex: 30+ lines AND cyclomatic >= 10.
+        "loc_with_complexity": 30,
+        "complexity_with_loc": 10,
+    },
+    "god_class": {
+        # 20+ methods means the class does several jobs; flagged when EITHER limit is hit.
+        "methods": 20,
+        # 12+ attributes means it holds too much state.
+        "attributes": 12,
+    },
+    "long_param_list": {
+        # 6+ parameters (self/cls not counted) is hard to call correctly; 5 is the usual lint limit.
+        "params": 6,
+    },
+    "deep_nesting": {
+        # 5 levels of nesting is hard to follow; 4 was too noisy on normal code.
+        "max_nesting": 5,
+    },
+    "high_complexity": {
+        # Cyclomatic 15+ is high risk.
+        "cyclomatic": 15,
+        # Cognitive 15 is the widely used default limit for readability.
+        "cognitive": 15,
+    },
+    "god_module": {
+        # 800+ lines in one file is too much to hold in your head.
+        "loc": 800,
+        # 40+ functions in one file means it mixes unrelated work.
+        "functions": 40,
+    },
+    "duplicates": {
+        # Ignore tiny functions: at least 40 body tokens ...
+        "min_tokens": 40,
+        # ... and at least 6 lines, or every getter would look like a duplicate.
+        "min_loc": 6,
+    },
+    "feature_envy": {
+        # 5+ calls on another object's methods, and more than on its own, means envy.
+        "min_foreign_calls": 5,
+    },
+}
+
+SOLID_THRESHOLDS = {
+    "srp": {
+        # A God class that also touches 2+ layers (for example controller and data access).
+        "min_layers_mixed": 2,
+    },
+    "dip": {
+        # One class built inside the constructor is already a hard-wired dependency.
+        "min_ctor_calls": 1,
+    },
+    "ocp": {
+        # An if/elif type-check chain of 4+ branches means new types need edits here.
+        "min_typecheck_chain": 4,
+    },
+}
+
+CRITICAL_FILE_RULES = {
+    # Imported by 5+ files: a change here ripples widely.
+    "min_fan_in": 5,
+    # Any function with cyclomatic 15+ makes the file a complexity hotspot.
+    "hotspot_cyclomatic": 15,
+    # Layers that always count as critical. Must match the Phase 1 layer classifier names.
+    "critical_layers": ["service", "controller"],
+}
+
+# Files that nothing imports on purpose; the orphan check never reports them.
+# Files named in package.json "main" or "bin" are added in code, not listed here.
+ENTRY_POINT_PATTERNS: tuple[str, ...] = (
+    "main.py", "__main__.py", "app.py", "manage.py", "wsgi.py", "asgi.py", "setup.py",
+    "__init__.py",
+    "index.js", "index.ts", "main.js", "main.ts", "server.js", "server.ts", "app.js", "app.ts",
+    "*.config.js", "*.config.ts",
+    "cli.py", "bin/*", "scripts/*",
+)
+
 
 def _normalized(path: str) -> str:
     return PurePosixPath(str(path).replace("\\", "/")).as_posix().lstrip("./")
@@ -69,3 +151,9 @@ def is_test_file(path: str) -> bool:
     """Return whether *path* is a test file for test mapping."""
 
     return _matches(path, TEST_FILE_PATTERNS)
+
+
+def is_entry_point(path: str) -> bool:
+    """Return whether *path* is an intentional entry point (never reported as an orphan)."""
+
+    return _matches(path, ENTRY_POINT_PATTERNS)
