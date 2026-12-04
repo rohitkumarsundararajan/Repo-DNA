@@ -45,3 +45,11 @@ app:
 
   jobs:
     running-timeout-minutes: ${JOB_RUNNING_TIMEOUT_MINUTES:10}
+
+  intelligence:
+    # Sections still PENDING or RUNNING after this long are marked FAILED.
+    timeout-minutes: ${INTELLIGENCE_TIMEOUT_MINUTES:10}
+    max-findings-per-section: ${MAX_FINDINGS_PER_SECTION:500}
+    cache-enabled: ${CACHE_ENABLED:true}
+    max-active-jobs-per-user: ${MAX_ACTIVE_JOBS_PER_USER:3}
+    submit-rate-limit-per-hour: ${SUBMIT_RATE_LIMIT_PER_HOUR:20}

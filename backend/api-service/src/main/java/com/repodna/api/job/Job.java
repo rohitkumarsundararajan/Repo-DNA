@@ -53,4 +53,15 @@ public class Job {
 
     @Column(name = "started_at")
     private Instant startedAt;
+
+    /** Commit analysed (git) or SHA-256 of the file (zip). Null until the worker reports it. */
+    @Column(name = "commit_sha")
+    private String commitSha;
+
+    @Column(name = "analyzer_version")
+    private String analyzerVersion;
+
+    /** Set when this job's results were copied from an earlier identical analysis. */
+    @Column(name = "cached_from_job_id")
+    private UUID cachedFromJobId;
 }
