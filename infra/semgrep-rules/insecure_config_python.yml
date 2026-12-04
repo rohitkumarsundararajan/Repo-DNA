@@ -1,0 +1,34 @@
+rules:
+  - id: SECURITY_DEBUG_ENABLED
+    languages:
+      - python
+    severity: WARNING
+    message: "potential debug mode enabled."
+    metadata:
+      category: security
+      rule_id: SECURITY_DEBUG_ENABLED
+    pattern-either:
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: DEBUG = True
+
+  - id: SECURITY_TLS_VERIFY_DISABLED
+    languages:
+      - python
+    severity: WARNING
+    message: "potential disabled certificate check."
+    metadata:
+      category: security
+      rule_id: SECURITY_TLS_VERIFY_DISABLED
+    pattern: requests.$METHOD(..., verify=False, ...)
+
+  - id: SECURITY_WILDCARD_CORS
+    languages:
+      - python
+    severity: WARNING
+    message: "potential wildcard CORS."
+    metadata:
+      category: security
+      rule_id: SECURITY_WILDCARD_CORS
+    pattern-either:
+      - pattern: CORS(..., origins="*", ...)
+      - pattern: $CONFIG["Access-Control-Allow-Origin"] = "*"

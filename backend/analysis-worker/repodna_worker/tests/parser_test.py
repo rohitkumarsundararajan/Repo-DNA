@@ -102,7 +102,7 @@ class Child(Base, metaclass=Meta):
     assert parsed.comment_lines == 2
     check = next(f for f in parsed.functions if f.name == "check")
     assert check.params == ["self", "item"]
-    assert check.param_count == 2
+    assert check.param_count == 1
     assert check.comment_lines == 1
     assert check.body_token_count > 0
     assert check.body_hash and check.body_hash_exact
@@ -110,7 +110,7 @@ class Child(Base, metaclass=Meta):
     detail = parsed.class_details[0]
     assert detail.bases == ["Base"]
     assert detail.methods == ["__init__", "check"]
-    assert detail.attributes == ["value", "value"]
+    assert detail.attributes == ["value"]
     assert detail.ctor_calls == ["Factory", "configure"]
 
 
@@ -220,7 +220,7 @@ def test_javascript_v2_class_details(tmp_path):
     detail = parsed.class_details[0]
     assert detail.bases == ["Base"]
     assert detail.methods == ["constructor", "check"]
-    assert detail.attributes == ["field", "field"]
+    assert detail.attributes == ["field"]
     assert detail.ctor_calls == ["Factory", "configure"]
 
 
@@ -238,6 +238,33 @@ def test_tsx(tmp_path):
     assert _imports(parsed) == [("./x", ["x"], 0)]
     assert [f.name for f in parsed.functions] == ["App"]
     assert _calls(parsed) == {("fmt", "App")}
+
+
+def test_single_parameter_arrow_function_counts_parameter(tmp_path):
+    parsed = parse_file(_write(tmp_path, "arrow.js", "const f = value => value;\n"))
+
+    function = parsed.functions[0]
+    assert function.params == ["value"]
+    assert function.param_count == 1
+
+
+def test_flat_else_if_chain_counts_each_branch(tmp_path):
+    source = """function check(value) {
+  if (value === 1) {}
+  else if (value === 2) {}
+  else if (value === 3) {}
+  else if (value === 4) {}
+}
+"""
+    parsed = parse_file(_write(tmp_path, "chain.js", source))
+
+    assert parsed.functions[0].max_nesting == 4
+
+
+def test_typescript_base_excludes_extends_keyword(tmp_path):
+    parsed = parse_file(_write(tmp_path, "base.ts", "class Child extends Base {}\n"))
+
+    assert parsed.class_details[0].bases == ["Base"]
 
 
 def test_syntax_errors_do_not_crash(tmp_path):

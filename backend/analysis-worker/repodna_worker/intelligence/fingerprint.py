@@ -40,7 +40,11 @@ def assign_occurrences(findings: Iterable[Finding]) -> list[Finding]:
             occurrence += 1
             duplicate = finding.line in seen_lines
             seen_lines.add(finding.line)
-            if duplicate and finding.body_hash:
+            is_duplicate_finding = (
+                finding.category.lower() == "duplicate"
+                or finding.rule_id.startswith("DUPLICATE_")
+            )
+            if (duplicate or is_duplicate_finding) and finding.body_hash:
                 tiebreaker: object = finding.body_hash
             else:
                 tiebreaker = occurrence

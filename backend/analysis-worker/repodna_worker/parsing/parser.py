@@ -303,6 +303,8 @@ _FUNCTION_NODES = {
 def _parameter_names(node: Node | None) -> list[str]:
     if node is None:
         return []
+    if node.type in _NAME_NODES:
+        return [_text(node)]
     names: list[str] = []
 
     def first_name(current: Node) -> str | None:
@@ -421,12 +423,18 @@ def _class_bases(node: Node) -> list[str]:
         (child for child in node.named_children if child.type == "class_heritage"),
         None,
     )
-    return [_text(c) for c in (heritage.named_children if heritage else []) if _text(c)]
+    bases: list[str] = []
+    for child in heritage.named_children if heritage else []:
+        if child.type in ("extends_clause", "implements_clause"):
+            bases.extend(_text(base) for base in child.named_children if _text(base))
+        elif _text(child):
+            bases.append(_text(child))
+    return bases
 
 
 def _class_detail(node: Node, lines: _LineIndex) -> ClassDetail:
     methods: list[str] = []
-    attributes: list[str] = []
+    attributes: set[str] = set()
     ctor_calls: list[str] = []
     body = _field(node, "body", "class_body")
 
@@ -438,8 +446,16 @@ def _class_detail(node: Node, lines: _LineIndex) -> ClassDetail:
             in_constructor = name in ("__init__", "constructor")
         if current.type in ("assignment", "assignment_expression", "field_definition"):
             target = _field(current, "left", "name", "property")
-            if target is not None:
-                attributes.append(_text(target.named_children[-1] if target.type in ("attribute", "member_expression") else target))
+            if target is not None and target.type in ("attribute", "member_expression"):
+                receiver = _field(target, "object")
+                attribute = _field(target, "attribute", "property")
+                if (
+                    receiver is not None
+                    and _text(receiver) in ("self", "this")
+                    and attribute is not None
+                    and _text(attribute)
+                ):
+                    attributes.add(_text(attribute))
         if current.type in ("call", "call_expression", "new_expression") and in_constructor:
             callee = _callee_name(_field(current, "function", "constructor"))
             if callee:
@@ -455,7 +471,7 @@ def _class_detail(node: Node, lines: _LineIndex) -> ClassDetail:
         end_line=lines.end(node),
         bases=_class_bases(node),
         methods=methods,
-        attributes=attributes,
+        attributes=sorted(attributes),
         ctor_calls=ctor_calls,
     )
 
@@ -749,10 +765,15 @@ def parse_file(
                     start_line=start,
                     end_line=end,
                     loc=lines.loc(start, end),
-                    params=_parameter_names(_field(node, "parameters", "formal_parameters")),
-                    param_count=len(_parameter_names(
-                        _field(node, "parameters", "formal_parameters")
-                    )),
+                    params=_parameter_names(
+                        _field(node, "parameters", "formal_parameters", "parameter")
+                    ),
+                    param_count=sum(
+                        1 for param in _parameter_names(
+                            _field(node, "parameters", "formal_parameters", "parameter")
+                        )
+                        if param not in ("self", "cls")
+                    ),
                     comment_lines=_comment_lines(node, lines),
                     body_hash=body_hash,
                     body_hash_exact=exact_hash,

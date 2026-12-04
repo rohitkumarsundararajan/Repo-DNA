@@ -5,11 +5,12 @@ from __future__ import annotations
 import logging
 import time
 from concurrent.futures import Future, ProcessPoolExecutor, TimeoutError
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
 from ..consumer import api_client, config
-from .catalog import get_rule
+from .catalog import canonical_rule_id, get_rule
+from .fingerprint import assign_occurrences
 from .models import AnalysisContext, Finding, SectionResult, SectionStatus
 from .thresholds import is_test_file
 
@@ -18,17 +19,22 @@ log = logging.getLogger("repodna.intelligence.runner")
 ANALYZER_TIMEOUT_SECONDS = config.ANALYZER_TIMEOUT_SECONDS
 MAX_FINDINGS_PER_SECTION = 500
 
-# These are the seven independent sections. Implementations can be supplied to
-# run_sections; the defaults keep the orchestration usable before their work lands.
+# Internal analyzer names are accepted as aliases for older integrations.
 SECTION_NAMES = (
-    "smells",
+    "smell",
     "solid",
-    "duplicates",
-    "orphans",
-    "documentation",
-    "tests",
+    "pattern",
     "security",
+    "test",
+    "duplicate",
+    "doc",
 )
+SECTION_ALIASES = {
+    "smell": "smells",
+    "duplicate": "duplicates",
+    "doc": "documentation",
+    "test": "tests",
+}
 
 Severity = ("critical", "high", "medium", "low", "info")
 
@@ -99,7 +105,8 @@ def run_sections(
     executor = executor_factory()
     try:
         for section in SECTION_NAMES:
-            analyzer = selected.get(section, _stub_analyzer)
+            alias = SECTION_ALIASES.get(section)
+            analyzer = selected.get(section, selected.get(alias, _stub_analyzer))
             unsupported = _unsupported_reason(analysis, analyzer)
             if unsupported:
                 result = SectionResult(status=SectionStatus.SKIPPED, error=unsupported)
@@ -194,37 +201,34 @@ def _normalize_result(section: str, output: Any) -> SectionResult:
 
     valid_findings: list[Finding] = []
     for finding in result.findings[:MAX_FINDINGS_PER_SECTION]:
+        finding.rule_id = canonical_rule_id(finding.rule_id)
         try:
-            get_rule(finding.rule_id)
+            finding.category = get_rule(finding.rule_id).category
         except KeyError:
             result.status = SectionStatus.PARTIAL
             result.error = result.error or f"unknown rule_id: {finding.rule_id}"
             continue
         _apply_safety_adjustments(finding)
         valid_findings.append(finding)
-    result.findings = valid_findings
+    result.findings = assign_occurrences(valid_findings)
     return result
 
 
 def _apply_safety_adjustments(finding: Finding) -> None:
-    confidence = finding.confidence
-    high_confidence = (
-        isinstance(confidence, str) and confidence.lower() == "high"
-    ) or (isinstance(confidence, (int, float)) and confidence >= 0.8)
-    if finding.severity == "critical" and finding.category.lower() != "security" and high_confidence:
+    if is_test_file(finding.file) or _is_fixture_path(finding.file):
+        finding.confidence = "low"
+    elif isinstance(finding.confidence, (int, float)):
+        finding.confidence = (
+            "high" if finding.confidence >= 0.8
+            else "medium" if finding.confidence >= 0.5
+            else "low"
+        )
+
+    is_security = finding.category.lower() == "security"
+    if finding.severity.lower() == "critical" and not (
+        is_security and finding.confidence == "high"
+    ):
         finding.severity = "high"
-
-    is_security = finding.category.lower() == "security" or finding.rule_id.lower().startswith("security")
-    if is_security and (is_test_file(finding.file) or _is_fixture_path(finding.file)):
-        finding.severity = _lower_severity(finding.severity)
-        finding.confidence = 0.2
-
-
-def _lower_severity(severity: str) -> str:
-    try:
-        return Severity[min(Severity.index(severity.lower()) + 1, len(Severity) - 1)]
-    except ValueError:
-        return severity
 
 
 def _unsupported_reason(ctx: AnalysisContext, analyzer: Any) -> str | None:
@@ -262,15 +266,83 @@ def _post_result(
 ) -> None:
     if job_id is None:
         return
-    payload = _result_payload(result, duration_ms)
+    payload = _result_payload(section, result, duration_ms)
     try:
         api.post_section(job_id, section, payload)
     except Exception:
         log.exception("section=%s could not post result", section)
 
 
-def _result_payload(result: SectionResult, duration_ms: int) -> dict[str, Any]:
-    payload = asdict(result)
-    payload["status"] = result.status.value.upper()
-    payload["duration_ms"] = duration_ms
+def _result_payload(section: str, result: SectionResult, duration_ms: int) -> dict[str, Any]:
+    status = "OK" if result.status == SectionStatus.COMPLETE else result.status.value.upper()
+    summary = _summary_for_section(section, result)
+    if result.status in (SectionStatus.SKIPPED, SectionStatus.FAILED):
+        summary = {}
+    findings = (
+        []
+        if result.status in (SectionStatus.SKIPPED, SectionStatus.FAILED)
+        else [_finding_payload(finding) for finding in result.findings]
+    )
+    payload: dict[str, Any] = {
+        "section": section,
+        "status": status,
+        "duration_ms": duration_ms,
+        "summary": summary,
+        "findings": findings,
+    }
+    if result.status in (SectionStatus.PARTIAL, SectionStatus.SKIPPED, SectionStatus.FAILED):
+        payload["reason"] = (result.error or f"{section} section {status.lower()}")[:300]
     return payload
+
+
+def _summary_for_section(section: str, result: SectionResult) -> dict[str, Any]:
+    summaries: dict[str, dict[str, Any]] = {
+        "smell": {"counts_by_rule": {}},
+        "solid": {"counts_by_rule": {}},
+        "pattern": {"patterns": []},
+        "security": {
+            "counts_by_severity": {severity: 0 for severity in Severity},
+            "tools": {"semgrep": "SKIPPED", "gitleaks": "SKIPPED"},
+        },
+        "test": {
+            "test_file_count": 0, "source_file_count": 0, "test_to_code_ratio": 0,
+            "link_method": "names_only", "by_layer": [], "untested_critical_files": [],
+        },
+        "duplicate": {"group_count": 0, "duplicated_function_count": 0, "groups": []},
+        "doc": {"comment_density": None, "checks": []},
+        "strength": {"count": 0},
+        "debt": {
+            "score": 0,
+            "breakdown": {
+                "architecture": 0, "duplication": 0, "complexity": 0,
+                "testing": 0, "dependencies": 0, "documentation": 0,
+            },
+            "top_files": [],
+        },
+    }
+    summary = summaries.get(section, {}).copy()
+    summary.update(result.metrics)
+    return summary
+
+
+def _finding_payload(finding: Finding) -> dict[str, Any]:
+    confidence = finding.confidence
+    if isinstance(confidence, (int, float)):
+        confidence = "high" if confidence >= 0.8 else "medium" if confidence >= 0.5 else "low"
+    if confidence not in ("low", "medium", "high"):
+        confidence = "medium"
+    evidence = dict(finding.evidence)
+    line_end = evidence.pop("line_end", finding.line)
+    return {
+        "fingerprint": finding.fingerprint or "",
+        "category": finding.category,
+        "rule_id": canonical_rule_id(finding.rule_id),
+        "severity": finding.severity.lower(),
+        "confidence": confidence,
+        "file": finding.file,
+        "line_start": finding.line,
+        "line_end": line_end,
+        "symbol": finding.symbol or "",
+        "message": finding.message,
+        "evidence": evidence,
+    }
