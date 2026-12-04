@@ -274,4 +274,3 @@ def _result_payload(result: SectionResult, duration_ms: int) -> dict[str, Any]:
     payload["status"] = result.status.value.upper()
     payload["duration_ms"] = duration_ms
     return payload
-
