@@ -1,0 +1,19 @@
+rules:
+  - id: SECURITY_UNSAFE_DESERIALIZATION
+    languages:
+      - python
+      - javascript
+      - typescript
+    severity: WARNING
+    message: "potential unsafe deserialization of untrusted data."
+    metadata:
+      category: security
+      rule_id: SECURITY_UNSAFE_DESERIALIZATION
+    patterns:
+      - pattern-either:
+          - pattern: pickle.loads(...)
+          - pattern: pickle.load(...)
+          - pattern: yaml.load(...)
+          - pattern: yaml.unsafe_load(...)
+          - pattern: jsYaml.load(...)
+          - pattern: YAML.load(...)

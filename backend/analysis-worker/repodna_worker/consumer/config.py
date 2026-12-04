@@ -51,6 +51,7 @@ MAX_REPO_SIZE_MB = _int_setting("MAX_REPO_SIZE_MB", 500)
 # Must stay below the API's stuck-job timeout (JOB_RUNNING_TIMEOUT_MINUTES,
 # default 10 minutes = 600 s), otherwise the API can fail a job that is still running.
 JOB_TIMEOUT_SECONDS = _int_setting("JOB_TIMEOUT_SECONDS", 480)
+ANALYZER_TIMEOUT_SECONDS = _int_setting("ANALYZER_TIMEOUT_SECONDS", 120)
 REQUEST_TIMEOUT_SECONDS = _int_setting("REQUEST_TIMEOUT_SECONDS", 10)
 RETRY_COUNT = _int_setting("RETRY_COUNT", 3)
 
@@ -60,6 +61,12 @@ SANDBOX_TIMEOUT_SECONDS = _int_setting("SANDBOX_TIMEOUT_SECONDS", 120)
 SANDBOX_MEMORY = os.getenv("SANDBOX_MEMORY", "1g")
 SANDBOX_CPUS = _float_setting("SANDBOX_CPUS", 1.0)
 SANDBOX_PIDS_LIMIT = _int_setting("SANDBOX_PIDS_LIMIT", 256)
+SCANNER_IMAGE = os.getenv("SCANNER_IMAGE", "repodna-scanner:latest")
+SCAN_TIMEOUT_SECONDS = _int_setting("SCAN_TIMEOUT_SECONDS", 60)
+SCANNER_MEMORY = os.getenv("SCANNER_MEMORY", "1g")
+SCANNER_CPUS = _float_setting("SCANNER_CPUS", 1.0)
+SCANNER_PIDS_LIMIT = _int_setting("SCANNER_PIDS_LIMIT", 256)
+MAX_SCAN_OUTPUT_CHARS = _int_setting("MAX_SCAN_OUTPUT_CHARS", 1_000_000)
 # Only these hosts may be cloned (defence in depth; the API validates too).
 ALLOWED_GIT_HOSTS = _list_setting("ALLOWED_GIT_HOSTS", "github.com,gitlab.com")
 

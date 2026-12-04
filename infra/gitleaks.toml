@@ -1,0 +1,40 @@
+title = "Repo-DNA pinned local secret rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "SECURITY_GITLEAKS_AWS_ACCESS_KEY"
+description = "potential AWS access key"
+regex = '''(?i)\bAKIA[0-9A-Z]{16}\b'''
+keywords = ["AKIA"]
+
+[[rules]]
+id = "SECURITY_GITLEAKS_GITHUB_TOKEN"
+description = "potential GitHub token"
+regex = '''(?i)\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b'''
+keywords = ["ghp_", "github_pat_"]
+
+[[rules]]
+id = "SECURITY_GITLEAKS_SLACK_TOKEN"
+description = "potential Slack token"
+regex = '''\bxox[baprs]-[A-Za-z0-9-]{10,}\b'''
+keywords = ["xox"]
+
+[[rules]]
+id = "SECURITY_GITLEAKS_PRIVATE_KEY"
+description = "potential private key"
+regex = '''-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'''
+keywords = ["BEGIN", "PRIVATE KEY"]
+
+[allowlist]
+description = "Obvious placeholders and documentation examples are not secrets."
+regexes = [
+  '''(?i)(?:your[-_ ]?(?:api[-_ ]?)?key|replace[-_ ]?me|change[-_ ]?me|changeme|placeholder|dummy|example|sample|test[-_ ]?token|not[-_ ]?a[-_ ]?real[-_ ]?secret)''',
+  '''(?i)<(?:api[_-]?key|token|secret|password)>''',
+]
+paths = [
+  '''(?i)(^|/)(?:README|CHANGELOG)(?:\.[^/]+)?$''',
+  '''(?i)(^|/)docs?/''',
+  '''(?i)(^|/)examples?/''',
+]

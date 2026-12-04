@@ -1,0 +1,16 @@
+rules:
+  - id: SECURITY_EVAL_EXEC
+    languages:
+      - python
+      - javascript
+      - typescript
+    severity: WARNING
+    message: "potential dynamic code execution through eval or exec."
+    metadata:
+      category: security
+      rule_id: SECURITY_EVAL_EXEC
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+          - pattern: Function(...)
