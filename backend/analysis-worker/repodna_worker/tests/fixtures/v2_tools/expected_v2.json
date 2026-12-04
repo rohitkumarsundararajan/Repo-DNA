@@ -1,0 +1,117 @@
+{
+  "layered_app_v2.json": {
+    "god_class": [
+      "UserService"
+    ],
+    "long_method": [
+      "create_account"
+    ],
+    "long_param_list": [
+      "create_account"
+    ],
+    "type_check_chain": [
+      "apply_discount"
+    ],
+    "ctor_builds_deps": [
+      "UserService"
+    ],
+    "exact_dup_groups": [
+      [
+        "app/utils/formatters.py::format_name",
+        "app/utils/strings.py::format_name"
+      ]
+    ],
+    "near_dup_groups": [
+      [
+        "app/utils/strings.py::check_email",
+        "app/utils/validators.py::validate_email"
+      ]
+    ],
+    "orphans": [
+      "app/utils/legacy_helpers.py"
+    ],
+    "entry_points": [
+      "app/main.py"
+    ]
+  },
+  "mvc_app_v2.json": {
+    "long_param_list": [
+      "build_report"
+    ],
+    "deep_nesting": [
+      "process_rows"
+    ],
+    "type_check_chain": [
+      "render_item"
+    ],
+    "feature_envy": [
+      "summarize_order"
+    ],
+    "near_dup_groups": [
+      [
+        "shop/views/order_view.py::render_table",
+        "shop/views/report_view.py::render_grid"
+      ]
+    ],
+    "orphans": [
+      "shop/views/old_view.py"
+    ],
+    "entry_points": [
+      "manage.py"
+    ]
+  },
+  "cycle_app_v2.json": {
+    "cycles": [
+      [
+        "cyc/a.py",
+        "cyc/b.py",
+        "cyc/c.py"
+      ]
+    ],
+    "entry_points": [
+      "cyc/main.py"
+    ]
+  },
+  "microservices_app_v2.json": {
+    "entry_points": [
+      "order_service/app.py",
+      "user_service/app.py"
+    ],
+    "patterns": {
+      "repository": [
+        "UserRepository"
+      ],
+      "dao": [
+        "OrderDAO"
+      ],
+      "di": [
+        "OrderService"
+      ]
+    }
+  },
+  "js_ts_app_v2.json": {
+    "type_check_chain": [
+      "formatValue"
+    ],
+    "ctor_builds_deps": [
+      "UserService"
+    ],
+    "near_dup_groups": [
+      [
+        "src/utils/formatDate.js::formatDate",
+        "src/utils/formatTime.js::formatTime"
+      ]
+    ],
+    "orphans": [
+      "src/utils/unused.js"
+    ],
+    "entry_points": [
+      "src/index.ts"
+    ]
+  },
+  "clean_app_v2.json": {
+    "entry_points": [
+      "clean/main.py"
+    ]
+  }
+}

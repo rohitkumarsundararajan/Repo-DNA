@@ -1,0 +1,202 @@
+[
+  {
+    "path": "clean/main.py",
+    "language": "python",
+    "loc": 12,
+    "imports": [
+      {
+        "module": "clean.service",
+        "names": [
+          "ReportService"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "clean.repo",
+        "names": [
+          "ReportRepo"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "main",
+        "start_line": 4,
+        "end_line": 10,
+        "loc": 6,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "c7fa70fc2c9bb5f5",
+        "body_hash_exact": "2601b292c5ddbe02",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "clean/service.py",
+    "language": "python",
+    "loc": 30,
+    "imports": [
+      {
+        "module": "clean.repo",
+        "names": [
+          "ReportRepo"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "__init__",
+        "start_line": 5,
+        "end_line": 8,
+        "loc": 3,
+        "params": [
+          "repo"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "57166479e0895c3f",
+        "body_hash_exact": "af42aa3fa7301c3a",
+        "body_token_count": 21,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "build",
+        "start_line": 10,
+        "end_line": 18,
+        "loc": 8,
+        "params": [
+          "report_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 2,
+        "body_hash": "efb8c7c02f04f0c0",
+        "body_hash_exact": "82d6c8bbc1e2f576",
+        "body_token_count": 56,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "ReportService",
+        "start_line": 3,
+        "end_line": 28,
+        "loc": 25
+      }
+    ],
+    "calls": [],
+    "comment_lines": 3,
+    "class_details": [
+      {
+        "name": "ReportService",
+        "start_line": 3,
+        "end_line": 28,
+        "bases": [],
+        "methods": [
+          "__init__",
+          "build"
+        ],
+        "attributes": [
+          "_repo"
+        ],
+        "ctor_calls": []
+      }
+    ]
+  },
+  {
+    "path": "clean/repo.py",
+    "language": "python",
+    "loc": 20,
+    "imports": [],
+    "functions": [
+      {
+        "name": "fetch",
+        "start_line": 4,
+        "end_line": 10,
+        "loc": 6,
+        "params": [
+          "report_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "f7e30a2e19b57c8d",
+        "body_hash_exact": "13114148d57c888a",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "ReportRepo",
+        "start_line": 3,
+        "end_line": 18,
+        "loc": 15
+      }
+    ],
+    "calls": [],
+    "comment_lines": 2,
+    "class_details": [
+      {
+        "name": "ReportRepo",
+        "start_line": 3,
+        "end_line": 18,
+        "bases": [],
+        "methods": [
+          "fetch"
+        ],
+        "attributes": [],
+        "ctor_calls": []
+      }
+    ]
+  },
+  {
+    "path": "tests/test_service.py",
+    "language": "python",
+    "loc": 15,
+    "imports": [
+      {
+        "module": "clean.service",
+        "names": [
+          "ReportService"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "test_build",
+        "start_line": 3,
+        "end_line": 9,
+        "loc": 6,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "f46155da80881210",
+        "body_hash_exact": "2987569a3af8d698",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  }
+]

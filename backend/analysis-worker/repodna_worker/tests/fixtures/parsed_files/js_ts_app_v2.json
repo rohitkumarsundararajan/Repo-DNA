@@ -1,0 +1,337 @@
+[
+  {
+    "path": "src/index.ts",
+    "language": "typescript",
+    "loc": 10,
+    "imports": [
+      {
+        "module": "./server",
+        "names": [],
+        "is_relative": true,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "bootstrap",
+        "start_line": 3,
+        "end_line": 8,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "4ee55414469cb778",
+        "body_hash_exact": "6027cffadd229294",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  },
+  {
+    "path": "src/server.ts",
+    "language": "typescript",
+    "loc": 25,
+    "imports": [
+      {
+        "module": "./routes/users",
+        "names": [],
+        "is_relative": true,
+        "level": 0
+      },
+      {
+        "module": "./utils/formatDate",
+        "names": [],
+        "is_relative": true,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "start",
+        "start_line": 6,
+        "end_line": 14,
+        "loc": 8,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "1e096137f2ec230c",
+        "body_hash_exact": "4220a1ed310b63e5",
+        "body_token_count": 56,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "src/routes/users.ts",
+    "language": "typescript",
+    "loc": 30,
+    "imports": [
+      {
+        "module": "../services/userService",
+        "names": [],
+        "is_relative": true,
+        "level": 0
+      },
+      {
+        "module": "../utils/formatTime",
+        "names": [],
+        "is_relative": true,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "registerUserRoutes",
+        "start_line": 5,
+        "end_line": 17,
+        "loc": 12,
+        "params": [
+          "app"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "8c6defb647cc94bd",
+        "body_hash_exact": "e5ee5aeaae0503e4",
+        "body_token_count": 84,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "src/services/userService.ts",
+    "language": "typescript",
+    "loc": 60,
+    "imports": [
+      {
+        "module": "@prisma/client",
+        "names": [
+          "PrismaClient"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "constructor",
+        "start_line": 6,
+        "end_line": 10,
+        "loc": 4,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "f287fbddcbc95742",
+        "body_hash_exact": "44f14ff30794bbf9",
+        "body_token_count": 28,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "formatValue",
+        "start_line": 14,
+        "end_line": 32,
+        "loc": 18,
+        "params": [
+          "value"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "b5788370bdf5b9d0",
+        "body_hash_exact": "4577eea8dbfce923",
+        "body_token_count": 126,
+        "max_typecheck_chain": 5,
+        "max_nesting": 2
+      },
+      {
+        "name": "getUser",
+        "start_line": 36,
+        "end_line": 42,
+        "loc": 6,
+        "params": [
+          "id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "52ba39bcd8c080e1",
+        "body_hash_exact": "6baa92552eae88bb",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "UserService",
+        "start_line": 4,
+        "end_line": 54,
+        "loc": 50
+      }
+    ],
+    "calls": [
+      {
+        "name": "PrismaClient",
+        "start_line": 7,
+        "caller": "constructor",
+        "receiver": null
+      },
+      {
+        "name": "Mailer",
+        "start_line": 8,
+        "caller": "constructor",
+        "receiver": null
+      }
+    ],
+    "comment_lines": 2,
+    "class_details": [
+      {
+        "name": "UserService",
+        "start_line": 4,
+        "end_line": 54,
+        "bases": [],
+        "methods": [
+          "constructor",
+          "formatValue",
+          "getUser"
+        ],
+        "attributes": [
+          "db",
+          "mailer"
+        ],
+        "ctor_calls": [
+          "PrismaClient",
+          "Mailer"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "src/utils/formatDate.js",
+    "language": "javascript",
+    "loc": 15,
+    "imports": [],
+    "functions": [
+      {
+        "name": "formatDate",
+        "start_line": 3,
+        "end_line": 11,
+        "loc": 8,
+        "params": [
+          "d"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "2f4c2f2c19d827d3",
+        "body_hash_exact": "8359ba0f70875696",
+        "body_token_count": 60,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  },
+  {
+    "path": "src/utils/formatTime.js",
+    "language": "javascript",
+    "loc": 15,
+    "imports": [],
+    "functions": [
+      {
+        "name": "formatTime",
+        "start_line": 3,
+        "end_line": 11,
+        "loc": 8,
+        "params": [
+          "t"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "2f4c2f2c19d827d3",
+        "body_hash_exact": "8c60b620af7bdd5f",
+        "body_token_count": 60,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  },
+  {
+    "path": "src/utils/unused.js",
+    "language": "javascript",
+    "loc": 12,
+    "imports": [],
+    "functions": [
+      {
+        "name": "neverCalled",
+        "start_line": 2,
+        "end_line": 8,
+        "loc": 6,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "ff035d10f9939c31",
+        "body_hash_exact": "fd327861f5921fb1",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  },
+  {
+    "path": "src/__tests__/userService.test.ts",
+    "language": "typescript",
+    "loc": 20,
+    "imports": [
+      {
+        "module": "../services/userService",
+        "names": [],
+        "is_relative": true,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "testGetUser",
+        "start_line": 4,
+        "end_line": 12,
+        "loc": 8,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "56cb9d1ab16c6ed7",
+        "body_hash_exact": "c894ba0e675db676",
+        "body_token_count": 56,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  }
+]

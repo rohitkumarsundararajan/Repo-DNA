@@ -1,0 +1,324 @@
+[
+  {
+    "path": "user_service/app.py",
+    "language": "python",
+    "loc": 15,
+    "imports": [
+      {
+        "module": "user_service.repository",
+        "names": [
+          "UserRepository"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "run",
+        "start_line": 5,
+        "end_line": 11,
+        "loc": 6,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "8b7d6accb3d1dfee",
+        "body_hash_exact": "bd0984f9da98d006",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "user_service/repository.py",
+    "language": "python",
+    "loc": 30,
+    "imports": [],
+    "functions": [
+      {
+        "name": "get",
+        "start_line": 5,
+        "end_line": 11,
+        "loc": 6,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "104b18f0177a174b",
+        "body_hash_exact": "028c29a625c0255e",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "save",
+        "start_line": 14,
+        "end_line": 20,
+        "loc": 6,
+        "params": [
+          "user"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "7fc50c933a6ad9ac",
+        "body_hash_exact": "92512b7ee605162a",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "UserRepository",
+        "start_line": 3,
+        "end_line": 28,
+        "loc": 25
+      }
+    ],
+    "calls": [],
+    "comment_lines": 2,
+    "class_details": [
+      {
+        "name": "UserRepository",
+        "start_line": 3,
+        "end_line": 28,
+        "bases": [],
+        "methods": [
+          "get",
+          "save"
+        ],
+        "attributes": [
+          "users"
+        ],
+        "ctor_calls": []
+      }
+    ]
+  },
+  {
+    "path": "order_service/app.py",
+    "language": "python",
+    "loc": 15,
+    "imports": [
+      {
+        "module": "order_service.service",
+        "names": [
+          "OrderService"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "run",
+        "start_line": 5,
+        "end_line": 11,
+        "loc": 6,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "c85aba6553aa2ba9",
+        "body_hash_exact": "136c06b20537af39",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "order_service/service.py",
+    "language": "python",
+    "loc": 35,
+    "imports": [
+      {
+        "module": "order_service.dao",
+        "names": [
+          "OrderDAO"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "__init__",
+        "start_line": 6,
+        "end_line": 10,
+        "loc": 4,
+        "params": [
+          "repo",
+          "notifier"
+        ],
+        "param_count": 2,
+        "comment_lines": 0,
+        "body_hash": "99fcb0da7d8886cb",
+        "body_hash_exact": "126af061d3122398",
+        "body_token_count": 28,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "place_order",
+        "start_line": 14,
+        "end_line": 23,
+        "loc": 9,
+        "params": [
+          "order"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "b08df7de7523ca22",
+        "body_hash_exact": "9b2a3a67670974c5",
+        "body_token_count": 63,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "OrderService",
+        "start_line": 4,
+        "end_line": 34,
+        "loc": 30
+      }
+    ],
+    "calls": [],
+    "comment_lines": 2,
+    "class_details": [
+      {
+        "name": "OrderService",
+        "start_line": 4,
+        "end_line": 34,
+        "bases": [],
+        "methods": [
+          "__init__",
+          "place_order"
+        ],
+        "attributes": [
+          "_repo",
+          "_notifier"
+        ],
+        "ctor_calls": []
+      }
+    ]
+  },
+  {
+    "path": "order_service/dao.py",
+    "language": "python",
+    "loc": 40,
+    "imports": [
+      {
+        "module": "sqlite3",
+        "names": [],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "get",
+        "start_line": 5,
+        "end_line": 11,
+        "loc": 6,
+        "params": [
+          "conn",
+          "order_id"
+        ],
+        "param_count": 2,
+        "comment_lines": 0,
+        "body_hash": "570145b96cd0bbae",
+        "body_hash_exact": "884cb5c1def0f628",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "insert",
+        "start_line": 14,
+        "end_line": 20,
+        "loc": 6,
+        "params": [
+          "conn",
+          "order"
+        ],
+        "param_count": 2,
+        "comment_lines": 0,
+        "body_hash": "ba5d78575aa2a2dd",
+        "body_hash_exact": "582b2c4f1ca3ef47",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "update",
+        "start_line": 22,
+        "end_line": 28,
+        "loc": 6,
+        "params": [
+          "conn",
+          "order"
+        ],
+        "param_count": 2,
+        "comment_lines": 0,
+        "body_hash": "5b644b0012f476eb",
+        "body_hash_exact": "0d0211d27d79fc8b",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "delete",
+        "start_line": 30,
+        "end_line": 35,
+        "loc": 5,
+        "params": [
+          "conn",
+          "order_id"
+        ],
+        "param_count": 2,
+        "comment_lines": 0,
+        "body_hash": "2ede09444ee30d91",
+        "body_hash_exact": "90471d46a4e4671a",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "OrderDAO",
+        "start_line": 3,
+        "end_line": 39,
+        "loc": 36
+      }
+    ],
+    "calls": [],
+    "comment_lines": 2,
+    "class_details": [
+      {
+        "name": "OrderDAO",
+        "start_line": 3,
+        "end_line": 39,
+        "bases": [],
+        "methods": [
+          "get",
+          "insert",
+          "update",
+          "delete"
+        ],
+        "attributes": [],
+        "ctor_calls": []
+      }
+    ]
+  }
+]
