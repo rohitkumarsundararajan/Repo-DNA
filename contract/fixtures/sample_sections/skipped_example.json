@@ -1,0 +1,8 @@
+{
+  "section": "smell",
+  "status": "SKIPPED",
+  "reason": "unsupported language: no Python or JS/TS files",
+  "duration_ms": 2,
+  "summary": {},
+  "findings": []
+}

@@ -1,0 +1,17 @@
+{
+  "section": "test",
+  "status": "OK",
+  "duration_ms": 420,
+  "summary": {
+    "test_file_count": 4,
+    "source_file_count": 12,
+    "test_to_code_ratio": 0.33,
+    "link_method": "imports",
+    "by_layer": [{"layer": "controller", "source_files": 3, "linked_files": 1}, {"layer": "service", "source_files": 4, "linked_files": 2}, {"layer": "repository", "source_files": 3, "linked_files": 1}, {"layer": "model", "source_files": 2, "linked_files": 0}],
+    "untested_critical_files": ["src/services/order_service.py", "src/db/queries.py"]
+  },
+  "findings": [
+    {"fingerprint": "47b3d4c9d36236e8c15a83d7d8ddf8a65d2f8f15", "category": "test", "rule_id": "TEST_UNTESTED_CRITICAL_FILE", "severity": "medium", "confidence": "medium", "file": "src/services/order_service.py", "line_start": null, "line_end": null, "symbol": "", "message": "Critical file with no linked test (estimated)", "evidence": {"fan_in": 5, "layer": "service"}},
+    {"fingerprint": "3eb4130d682223012d533151b52a44973803de56", "category": "test", "rule_id": "TEST_UNTESTED_CRITICAL_FILE", "severity": "medium", "confidence": "low", "file": "src/db/queries.py", "line_start": null, "line_end": null, "symbol": "", "message": "Critical file with no linked test (estimated)", "evidence": {"fan_in": 3, "layer": "repository"}}
+  ]
+}

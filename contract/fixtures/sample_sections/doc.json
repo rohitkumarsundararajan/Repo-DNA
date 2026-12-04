@@ -1,0 +1,13 @@
+{
+  "section": "doc",
+  "status": "OK",
+  "duration_ms": 420,
+  "summary": {
+    "comment_density": 0.07,
+    "checks": [{"id": "readme_present", "label": "README present", "status": "pass", "detail": "README.md found"}, {"id": "setup_instructions", "label": "Setup instructions", "status": "pass", "detail": "Found 'install' and 'run' sections"}, {"id": "api_docs", "label": "API documentation", "status": "fail", "detail": "No OpenAPI file and no documented routes"}, {"id": "comment_density", "label": "Comment density", "status": "fail", "detail": "7% of lines are comments"}, {"id": "readme_config_match", "label": "README matches configuration", "status": "fail", "detail": "README mentions PostgreSQL, docker-compose uses MySQL"}]
+  },
+  "findings": [
+    {"fingerprint": "ae3710057c3cb7d32be19ab7ea0d7aef3613dcc9", "category": "doc", "rule_id": "DOC_NO_API_DOCS", "severity": "low", "confidence": "medium", "file": "", "line_start": null, "line_end": null, "symbol": "", "message": "No API documentation found", "evidence": {}},
+    {"fingerprint": "c578fa5c97395dd0e420b80d29ad849968ad82dc", "category": "doc", "rule_id": "DOC_README_CONFIG_MISMATCH", "severity": "low", "confidence": "medium", "file": "README.md", "line_start": null, "line_end": null, "symbol": "", "message": "README and configuration disagree", "evidence": {"readme_says": "postgresql", "config_says": "mysql", "config_file": "docker-compose.yml"}}
+  ]
+}
