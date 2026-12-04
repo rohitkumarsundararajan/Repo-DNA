@@ -38,3 +38,32 @@ def post_status(job_id: str, status: str, error: str | None = None) -> requests.
 def post_result(job_id: str, result: dict[str, Any]) -> requests.Response:
     """Post the completed analysis result for a job."""
     return _post(f"{job_id}/result", result)
+
+
+def post_section(job_id: str, section: str, payload: dict[str, Any]) -> requests.Response:
+    """Post one intelligence section for a job."""
+    return _post(f"{job_id}/sections/{section}", payload)
+
+
+def post_section_running(job_id: str, section: str) -> requests.Response:
+    """Mark one intelligence section as running."""
+    return post_section(job_id, section, {"status": "RUNNING"})
+
+
+def post_fingerprint(
+    job_id: str,
+    repo_url: str | None,
+    commit_sha: str | None,
+    analyzer_version: str,
+    stage: str,
+) -> requests.Response:
+    """Post repository fingerprint metadata without including repository content."""
+    return _post(
+        f"{job_id}/fingerprint",
+        {
+            "repo_url": repo_url,
+            "commit_sha": commit_sha,
+            "analyzer_version": analyzer_version,
+            "stage": stage,
+        },
+    )

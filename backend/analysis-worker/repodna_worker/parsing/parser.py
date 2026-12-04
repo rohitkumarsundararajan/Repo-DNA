@@ -7,6 +7,7 @@ languages come in later phases. Files are only read and parsed, never executed.
 from __future__ import annotations
 
 import logging
+import hashlib
 import os
 import re
 from bisect import bisect_left
@@ -20,7 +21,14 @@ import tree_sitter_typescript
 from tree_sitter import Language, Node, Parser, Query, QueryCursor
 
 from ..consumer import config
-from .models import CallInfo, ClassInfo, FunctionInfo, ImportInfo, ParsedFile
+from .models import (
+    CallInfo,
+    ClassDetail,
+    ClassInfo,
+    FunctionInfo,
+    ImportInfo,
+    ParsedFile,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +55,7 @@ _PY_QUERY = """
 (function_definition) @function
 (class_definition) @class
 (call) @call
+(comment) @comment
 """
 
 _JS_COMMON_QUERY = """
@@ -61,6 +70,7 @@ _JS_COMMON_QUERY = """
 (class_declaration) @class
 (call_expression) @call
 (new_expression) @new
+(comment) @comment
 """
 
 _JS_QUERY = _JS_COMMON_QUERY + "(field_definition) @field\n"
@@ -91,16 +101,14 @@ def _make_import(module: str, names: list[str], level: int) -> ImportInfo:
     )
 
 
-def _make_function(name: str, start_line: int, end_line: int, loc: int) -> FunctionInfo:
-    return FunctionInfo(name=name, start_line=start_line, end_line=end_line, loc=loc)
-
-
 def _make_class(name: str, start_line: int, end_line: int, loc: int) -> ClassInfo:
     return ClassInfo(name=name, start_line=start_line, end_line=end_line, loc=loc)
 
 
-def _make_call(name: str, start_line: int, caller: str | None) -> CallInfo:
-    return CallInfo(name=name, start_line=start_line, caller=caller)
+def _make_call(
+    name: str, start_line: int, caller: str | None, receiver: str | None = None
+) -> CallInfo:
+    return CallInfo(name=name, start_line=start_line, caller=caller, receiver=receiver)
 
 
 def _make_parsed_file(
@@ -111,6 +119,8 @@ def _make_parsed_file(
     functions: list[FunctionInfo],
     classes: list[ClassInfo],
     calls: list[CallInfo],
+    comment_lines: int = 0,
+    class_details: list[ClassDetail] | None = None,
 ) -> ParsedFile:
     return ParsedFile(
         path=path,
@@ -120,6 +130,8 @@ def _make_parsed_file(
         functions=functions,
         classes=classes,
         calls=calls,
+        comment_lines=comment_lines,
+        class_details=class_details or [],
     )
 
 
@@ -226,6 +238,15 @@ def _callee_name(fn: Node | None) -> str | None:
     return None
 
 
+def _receiver_name(fn: Node | None) -> str | None:
+    if fn is None or fn.type not in ("attribute", "member_expression"):
+        return None
+    receiver = _field(fn, "object")
+    if receiver is None:
+        receiver = next((c for c in fn.named_children[:-1]), None)
+    return _text(receiver) or None
+
+
 def _enclosing_function(node: Node, func_names: dict[int, str]) -> str | None:
     parent = node.parent
     while parent is not None:
@@ -234,6 +255,209 @@ def _enclosing_function(node: Node, func_names: dict[int, str]) -> str | None:
             return name
         parent = parent.parent
     return None
+
+
+_NAME_NODES = {
+    "identifier",
+    "property_identifier",
+    "private_property_identifier",
+    "shorthand_property_identifier_pattern",
+    "type_identifier",
+}
+_LITERAL_NODES = {
+    "character",
+    "escape_sequence",
+    "float",
+    "integer",
+    "number",
+    "regex",
+    "string",
+    "string_fragment",
+    "template_string",
+    "true",
+    "false",
+    "null",
+    "undefined",
+}
+_BRANCH_NODES = {
+    "if_statement",
+    "for_statement",
+    "for_in_statement",
+    "while_statement",
+    "do_statement",
+    "switch_statement",
+    "catch_clause",
+    "ternary_expression",
+}
+_FUNCTION_NODES = {
+    "function_definition",
+    "function_declaration",
+    "generator_function_declaration",
+    "method_definition",
+    "arrow_function",
+    "function_expression",
+    "generator_function",
+}
+
+
+def _parameter_names(node: Node | None) -> list[str]:
+    if node is None:
+        return []
+    names: list[str] = []
+
+    def first_name(current: Node) -> str | None:
+        if current.type in _NAME_NODES:
+            return _text(current)
+        return next(
+            (name for child in current.named_children if (name := first_name(child))),
+            None,
+        )
+
+    for child in node.named_children:
+        name = first_name(child)
+        if name:
+            names.append(name)
+    return names
+
+
+def _comment_lines(node: Node, lines: _LineIndex) -> int:
+    found: set[int] = set()
+
+    def walk(current: Node) -> None:
+        if current.type in ("comment", "line_comment", "block_comment"):
+            found.update(range(lines.start(current), lines.end(current) + 1))
+            return
+        for child in current.named_children:
+            walk(child)
+
+    walk(node)
+    return len(found)
+
+
+def _function_metrics(node: Node, lines: _LineIndex) -> tuple[str, str, int, int, int]:
+    body = _field(node, "body")
+    if body is None:
+        return "", "", 0, 0, 0
+
+    meaningful: list[str] = []
+    exact = re.sub(r"\s+", "", _text(body))
+    max_nesting = 0
+    max_typecheck_chain = 0
+
+    def walk(current: Node, depth: int) -> None:
+        nonlocal max_nesting, max_typecheck_chain
+        for child in current.children:
+            if child.type in _FUNCTION_NODES:
+                continue
+            if child.type in _BRANCH_NODES:
+                here = depth + 1
+                max_nesting = max(max_nesting, here)
+                max_typecheck_chain = max(max_typecheck_chain, _typecheck_chain(child))
+                walk(child, here)
+            elif child.child_count == 0:
+                if child.type == "comment":
+                    continue
+                if child.type not in _NAME_NODES and child.type not in _LITERAL_NODES:
+                    meaningful.append(child.type)
+            else:
+                walk(child, depth)
+
+    walk(body, 0)
+    normalized = "\x1f".join(meaningful).encode("utf-8")
+    return (
+        hashlib.sha256(normalized).hexdigest(),
+        hashlib.sha256(exact.encode("utf-8")).hexdigest(),
+        len(meaningful),
+        max_typecheck_chain,
+        max_nesting,
+    )
+
+
+def _is_typecheck(node: Node) -> bool:
+    text = _text(node)
+    if node.type == "call":
+        return _callee_name(node.child_by_field_name("function")) == "isinstance"
+    return "typeof" in text or "instanceof" in text
+
+
+def _typecheck_chain(node: Node) -> int:
+    if node.type not in ("if_statement", "elif_clause"):
+        return 0
+    condition = node.child_by_field_name("condition")
+    if condition is None:
+        condition = next(
+            (
+                child
+                for child in node.named_children
+                if child.type not in ("block", "elif_clause", "else_clause")
+            ),
+            None,
+        )
+    count = 1 if condition is not None and _is_typecheck(condition) else 0
+    for child in node.named_children:
+        if child.type == "elif_clause":
+            count += _typecheck_chain(child)
+        elif child.type == "else_clause":
+            nested = next(
+                (c for c in child.named_children if c.type in ("if_statement", "elif_clause")),
+                None,
+            )
+            if nested is not None:
+                count += _typecheck_chain(nested)
+    return count
+
+
+def _class_bases(node: Node) -> list[str]:
+    if node.type == "class_definition":
+        args = node.child_by_field_name("superclasses")
+        if args is None:
+            args = node.child_by_field_name("arguments")
+        return [
+            _text(c)
+            for c in (args.named_children if args else [])
+            if _text(c) and c.type != "keyword_argument"
+        ]
+    heritage = node.child_by_field_name("heritage") or next(
+        (child for child in node.named_children if child.type == "class_heritage"),
+        None,
+    )
+    return [_text(c) for c in (heritage.named_children if heritage else []) if _text(c)]
+
+
+def _class_detail(node: Node, lines: _LineIndex) -> ClassDetail:
+    methods: list[str] = []
+    attributes: list[str] = []
+    ctor_calls: list[str] = []
+    body = _field(node, "body", "class_body")
+
+    def walk(current: Node, in_constructor: bool = False) -> None:
+        if current.type in ("function_definition", "method_definition"):
+            name = _text(_field(current, "name", "property"))
+            if name:
+                methods.append(name)
+            in_constructor = name in ("__init__", "constructor")
+        if current.type in ("assignment", "assignment_expression", "field_definition"):
+            target = _field(current, "left", "name", "property")
+            if target is not None:
+                attributes.append(_text(target.named_children[-1] if target.type in ("attribute", "member_expression") else target))
+        if current.type in ("call", "call_expression", "new_expression") and in_constructor:
+            callee = _callee_name(_field(current, "function", "constructor"))
+            if callee:
+                ctor_calls.append(callee)
+        for child in current.named_children:
+            walk(child, in_constructor)
+
+    if body is not None:
+        walk(body)
+    return ClassDetail(
+        name=_text(node.child_by_field_name("name")),
+        start_line=lines.start(node),
+        end_line=lines.end(node),
+        bases=_class_bases(node),
+        methods=methods,
+        attributes=attributes,
+        ctor_calls=ctor_calls,
+    )
 
 
 def _captures(grammar: _Grammar, root: Node) -> dict[str, list[Node]]:
@@ -294,7 +518,13 @@ def _extract_python(caps: dict[str, list[Node]], lines: _LineIndex):
     for node in caps.get("call", []):
         callee = _callee_name(node.child_by_field_name("function"))
         if callee:
-            calls.append((lines.start(node), callee, _enclosing_function(node, func_names)))
+            fn = node.child_by_field_name("function")
+            calls.append((
+                lines.start(node),
+                callee,
+                _enclosing_function(node, func_names),
+                _receiver_name(fn),
+            ))
 
     return imports, functions, classes, calls
 
@@ -400,11 +630,21 @@ def _extract_js(caps: dict[str, list[Node]], lines: _LineIndex):
             continue
         callee = _callee_name(fn)
         if callee:
-            calls.append((lines.start(node), callee, _enclosing_function(node, func_names)))
+            calls.append((
+                lines.start(node),
+                callee,
+                _enclosing_function(node, func_names),
+                _receiver_name(fn),
+            ))
     for node in caps.get("new", []):
         callee = _callee_name(node.child_by_field_name("constructor"))
         if callee:
-            calls.append((lines.start(node), callee, _enclosing_function(node, func_names)))
+            calls.append((
+                lines.start(node),
+                callee,
+                _enclosing_function(node, func_names),
+                None,
+            ))
 
     imports.sort(key=lambda i: i[0])
     calls.sort(key=lambda c: c[0])
@@ -473,6 +713,64 @@ def parse_file(
         caps = _captures(grammar, tree.root_node)
         extract = _extract_python if key == "python" else _extract_js
         imports, functions, classes, calls = extract(caps, lines)
+        function_nodes: list[tuple[Node, str]] = []
+        if key == "python":
+            function_nodes = [
+                (node, _text(node.child_by_field_name("name")))
+                for node in caps.get("function", [])
+            ]
+        else:
+            function_nodes = [
+                (node, _text(node.child_by_field_name("name")))
+                for node in caps.get("function", [])
+            ]
+            function_nodes.extend(
+                (node.child_by_field_name("value"), _text(node.child_by_field_name("name")))
+                for node in caps.get("varfunc", [])
+                if node.child_by_field_name("value") is not None
+            )
+            function_nodes.extend(
+                (node.child_by_field_name("value"), _text(_field(node, "property", "name")))
+                for node in caps.get("field", [])
+                if node.child_by_field_name("value") is not None
+                and node.child_by_field_name("value").type in ("arrow_function", "function_expression")
+            )
+        function_info = []
+        for node, name in function_nodes:
+            if not name or node is None:
+                continue
+            start, end = lines.start(node), lines.end(node)
+            body_hash, exact_hash, token_count, typecheck_chain, max_nesting = (
+                _function_metrics(node, lines)
+            )
+            function_info.append(
+                FunctionInfo(
+                    name=name,
+                    start_line=start,
+                    end_line=end,
+                    loc=lines.loc(start, end),
+                    params=_parameter_names(_field(node, "parameters", "formal_parameters")),
+                    param_count=len(_parameter_names(
+                        _field(node, "parameters", "formal_parameters")
+                    )),
+                    comment_lines=_comment_lines(node, lines),
+                    body_hash=body_hash,
+                    body_hash_exact=exact_hash,
+                    body_token_count=token_count,
+                    max_typecheck_chain=typecheck_chain,
+                    max_nesting=max_nesting,
+                )
+            )
+        file_comment_lines = len({
+            line
+            for comment in caps.get("comment", [])
+            for line in range(lines.start(comment), lines.end(comment) + 1)
+        })
+        class_details = [
+            _class_detail(node, lines)
+            for node in caps.get("class", [])
+            if _text(node.child_by_field_name("name"))
+        ]
         if tree.root_node.has_error:
             logger.info("syntax errors in %s; extracted best-effort", display)
     except Exception:  # never let one bad file take down the analysis
@@ -484,13 +782,15 @@ def parse_file(
         language=grammar.name,
         loc=lines.total_loc,
         imports=[_make_import(m, n, lvl) for _, m, n, lvl in imports],
-        functions=[
-            _make_function(name, start, end, lines.loc(start, end))
-            for start, end, name in sorted(functions)
-        ],
+        functions=sorted(function_info, key=lambda f: (f.start_line, f.name)),
         classes=[
             _make_class(name, start, end, lines.loc(start, end))
             for start, end, name in sorted(classes)
         ],
-        calls=[_make_call(callee, ln, caller) for ln, callee, caller in calls],
+        calls=[
+            _make_call(callee, ln, caller, receiver)
+            for ln, callee, caller, receiver in calls
+        ],
+        comment_lines=file_comment_lines,
+        class_details=class_details,
     )
