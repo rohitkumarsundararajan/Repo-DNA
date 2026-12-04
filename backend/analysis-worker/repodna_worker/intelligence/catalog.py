@@ -22,6 +22,62 @@ class Rule:
 # Keep this catalogue deliberately data-only. Analyzer owners can add their
 # rules without changing the contract consumed by the rest of the worker.
 _CATALOG: dict[str, Rule] = {
+    "SMELL_LONG_METHOD": Rule(
+        "SMELL_LONG_METHOD",
+        "smell",
+        "Long method",
+        severity="medium",
+        description="Long functions are hard to read, test and change safely.",
+    ),
+    "SMELL_GOD_CLASS": Rule(
+        "SMELL_GOD_CLASS",
+        "smell",
+        "God class",
+        severity="medium",
+        description="A class with too many methods and fields does too many jobs, so every change risks breaking something else.",
+    ),
+    "SMELL_LONG_PARAM_LIST": Rule(
+        "SMELL_LONG_PARAM_LIST",
+        "smell",
+        "Long parameter list",
+        severity="low",
+        description="Many parameters make calls error-prone and hint that data belongs together.",
+    ),
+    "SMELL_DEEP_NESTING": Rule(
+        "SMELL_DEEP_NESTING",
+        "smell",
+        "Deep nesting",
+        severity="medium",
+        description="Deeply nested code is hard to follow and to test.",
+    ),
+    "SMELL_HIGH_COMPLEXITY": Rule(
+        "SMELL_HIGH_COMPLEXITY",
+        "smell",
+        "High complexity",
+        severity="medium",
+        description="Many branches mean many paths to test and more places for bugs.",
+    ),
+    "SMELL_GOD_MODULE": Rule(
+        "SMELL_GOD_MODULE",
+        "smell",
+        "God module",
+        severity="medium",
+        description="A file that holds too much code is hard to navigate and merge.",
+    ),
+    "SMELL_ORPHAN_FILE": Rule(
+        "SMELL_ORPHAN_FILE",
+        "smell",
+        "Possibly unused file",
+        severity="low",
+        description="No other file imports it and it is not a known entry point, so it may be dead code.",
+    ),
+    "SMELL_FEATURE_ENVY": Rule(
+        "SMELL_FEATURE_ENVY",
+        "smell",
+        "Possible feature envy",
+        severity="low",
+        description="A method that mostly uses another class's data may belong in that class.",
+    ),
     "SECURITY_SQL_INJECTION": Rule(
         "SECURITY_SQL_INJECTION",
         "security",
