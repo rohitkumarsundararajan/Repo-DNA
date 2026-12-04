@@ -1,0 +1,21 @@
+rules:
+  - id: SECURITY_WEAK_HASH
+    languages:
+      - python
+      - javascript
+      - typescript
+    severity: WARNING
+    message: "potential weak hash used for password or secret material."
+    metadata:
+      category: security
+      rule_id: SECURITY_WEAK_HASH
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+          - pattern: hashlib.new("md5", ...)
+          - pattern: hashlib.new("sha1", ...)
+          - pattern: crypto.createHash("md5")
+          - pattern: crypto.createHash("sha1")
+          - pattern: createHash("md5")
+          - pattern: createHash("sha1")

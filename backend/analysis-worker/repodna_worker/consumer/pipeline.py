@@ -1,9 +1,11 @@
-"""Pipeline orchestrator: runs every analysis stage, in order, for one job.
+"""Pipeline orchestrator: runs the core result, then optional intelligence.
 
 Flow: RUNNING -> sandbox -> detect -> parse -> metrics
       -> build_graph -> find_cycles -> detect_architecture -> compute_scores -> assemble
       -> validate -> POST result.
-Any exception posts FAILED with a short message. Sandbox cleanup always runs.
+The intelligence hook starts only after the result is posted. Core exceptions post
+FAILED with a short message; intelligence exceptions are logged and ignored.
+Sandbox cleanup always runs.
 
 Every stage is injected through `Stages`, so the real implementations (and Venky's
 functions) can be swapped in without touching the orchestration logic.
@@ -72,6 +74,11 @@ def _job_deadline(seconds: int) -> Iterator[float]:
 # --------------------------------------------------------------------------- #
 # Stage signatures (AGREE THE VENKY ONES WITH HIM BEFORE MERGING)
 # --------------------------------------------------------------------------- #
+def _stub_intelligence(job: dict, parsed: list, graph: Any) -> None:
+    """Keep the later intelligence stage disabled until its analyzers are ready."""
+    log.info("job_id=%s intelligence stage skipped", job.get("job_id"))
+
+
 @dataclass
 class Stages:
     # Ours
@@ -85,6 +92,7 @@ class Stages:
     detect_architecture: Callable[[Any, list], Any]  # graph, parsed_files -> architecture
     compute_scores: Callable[[Any, Any, Any, Any], Any]  # graph, cycles, architecture, metrics -> scores
     assemble: Callable[[dict, Any, Any, Any, Any, Any], dict]  # job, graph, cycles, architecture, metrics, scores -> result
+    intelligence: Callable[[dict, list, Any], Any] = _stub_intelligence  # job, parsed_files, graph
 
     @classmethod
     def stubs(cls) -> "Stages":
@@ -98,6 +106,7 @@ class Stages:
             detect_architecture=lambda graph, parsed: _stub("detect_architecture", {}),
             compute_scores=lambda graph, cycles, arch, metrics: _stub("compute_scores", {}),
             assemble=_stub_assemble,
+            intelligence=_stub_intelligence,
         )
 
 
@@ -221,25 +230,47 @@ class Pipeline:
 
                 # ExitStack guarantees sandbox cleanup, even when a later stage raises.
                 with ExitStack() as stack:
-                    repo = stack.enter_context(step("sandbox", self._stages.acquire, job))
-                    step("limits", validate_repository, repo)
-                    detection = step("detect", self._stages.detect, repo)
-                    parsed = step("parse", self._stages.parse, repo, detection)
-                    metrics = step("metrics", self._stages.compute_metrics, parsed)
+                    parsed, graph = self.run_core(job, stack, step)
 
-                    graph = step("build_graph", self._stages.build_graph, parsed)
-                    cycles = step("find_cycles", self._stages.find_cycles, graph)
-                    architecture = step("detect_architecture", self._stages.detect_architecture, graph, parsed)
-                    scores = step("compute_scores", self._stages.compute_scores, graph, cycles, architecture, metrics)
-                    result = step("assemble", self._stages.assemble, job, graph, cycles, architecture, metrics, scores)
-
-                    step("validate", self._validate_result, result)
-                    step("post_result", self._api.post_result, job_id, result)
+                    # post_result is the core/DONE boundary. Intelligence must not
+                    # turn an already successful core job into FAILED.
+                    try:
+                        step("intelligence", self.run_intelligence, job, parsed, graph)
+                    except Exception:
+                        log.exception("job_id=%s intelligence stage failed", job_id)
 
             log.info("job_id=%s completed", job_id)
         except Exception as exc:
             log.exception("job_id=%s failed at stage=%s", job_id, stage)
             self._report_failure(job_id, stage, exc)
+
+    def run_core(
+        self,
+        job: dict,
+        stack: ExitStack,
+        step: Callable[..., Any],
+    ) -> tuple[list, Any]:
+        """Run the existing result-producing pipeline and post the core result."""
+        job_id = job["job_id"]
+        repo = stack.enter_context(step("sandbox", self._stages.acquire, job))
+        step("limits", validate_repository, repo)
+        detection = step("detect", self._stages.detect, repo)
+        parsed = step("parse", self._stages.parse, repo, detection)
+        metrics = step("metrics", self._stages.compute_metrics, parsed)
+
+        graph = step("build_graph", self._stages.build_graph, parsed)
+        cycles = step("find_cycles", self._stages.find_cycles, graph)
+        architecture = step("detect_architecture", self._stages.detect_architecture, graph, parsed)
+        scores = step("compute_scores", self._stages.compute_scores, graph, cycles, architecture, metrics)
+        result = step("assemble", self._stages.assemble, job, graph, cycles, architecture, metrics, scores)
+
+        step("validate", self._validate_result, result)
+        step("post_result", self._api.post_result, job_id, result)
+        return parsed, graph
+
+    def run_intelligence(self, job: dict, parsed: list, graph: Any) -> None:
+        """Run intelligence after core completion using the original parsed inputs."""
+        self._stages.intelligence(job, parsed, graph)
 
     # -- helpers -----------------------------------------------------------
 

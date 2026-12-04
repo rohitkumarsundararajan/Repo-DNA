@@ -1,0 +1,18 @@
+rules:
+  - id: SECURITY_SQL_INJECTION
+    languages:
+      - python
+      - javascript
+      - typescript
+    severity: WARNING
+    message: "potential SQL injection from query text built by string concatenation."
+    metadata:
+      category: security
+      rule_id: SECURITY_SQL_INJECTION
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$METHOD($LEFT + $RIGHT)
+          - pattern: $DB.$METHOD($LEFT.concat($RIGHT))
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: "^(execute|executemany|query|raw|exec)$"

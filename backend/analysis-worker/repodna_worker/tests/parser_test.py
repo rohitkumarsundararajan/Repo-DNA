@@ -82,6 +82,50 @@ def test_python_lines_and_loc(tmp_path):
     assert {(c.name, c.start_line) for c in parsed.calls} >= {("helper", 11), ("chain", 13)}
 
 
+def test_python_v2_function_and_class_details(tmp_path):
+    source = """# module comment
+class Child(Base, metaclass=Meta):
+    value = 1
+    def __init__(self, item):
+        self.value = Factory(item)
+        configure()
+    def check(self, item):
+        # branch comment
+        if isinstance(item, Base):
+            return 1
+        elif isinstance(item, Child):
+            return 2
+        return 0
+"""
+    parsed = parse_file(_write(tmp_path, "details.py", source))
+
+    assert parsed.comment_lines == 2
+    check = next(f for f in parsed.functions if f.name == "check")
+    assert check.params == ["self", "item"]
+    assert check.param_count == 2
+    assert check.comment_lines == 1
+    assert check.body_token_count > 0
+    assert check.body_hash and check.body_hash_exact
+    assert check.max_typecheck_chain == 2
+    detail = parsed.class_details[0]
+    assert detail.bases == ["Base"]
+    assert detail.methods == ["__init__", "check"]
+    assert detail.attributes == ["value", "value"]
+    assert detail.ctor_calls == ["Factory", "configure"]
+
+
+def test_body_hash_ignores_names_literals_and_comments(tmp_path):
+    first = parse_file(_write(
+        tmp_path, "first.py", "def f(value):\n    # one\n    return value + 1\n"
+    ))
+    second = parse_file(_write(
+        tmp_path, "second.py", "def g(other):\n    # two\n    return other + 99\n"
+    ))
+
+    assert first.functions[0].body_hash == second.functions[0].body_hash
+    assert first.functions[0].body_hash_exact != second.functions[0].body_hash_exact
+
+
 JS_SRC = """import React, { useState as us } from 'react';
 import * as path from "path";
 import './side-effect.css';
@@ -152,6 +196,32 @@ def test_typescript(tmp_path):
     assert [c.name for c in parsed.classes] == ["X"]
     assert sorted(f.name for f in parsed.functions) == ["over", "p"]
     assert ("run", "over") in _calls(parsed)
+
+
+def test_javascript_v2_class_details(tmp_path):
+    parsed = parse_file(_write(
+        tmp_path,
+        "details.js",
+        """class Child extends Base {
+  field = 1;
+  constructor(value) { this.field = Factory(value); configure(); }
+  check(value) {
+    if (typeof value === "x") return 1;
+    else if (value instanceof Base) return 2;
+    return 0;
+  }
+}
+""",
+    ))
+
+    check = next(f for f in parsed.functions if f.name == "check")
+    assert check.params == ["value"]
+    assert check.max_typecheck_chain == 2
+    detail = parsed.class_details[0]
+    assert detail.bases == ["Base"]
+    assert detail.methods == ["constructor", "check"]
+    assert detail.attributes == ["field", "field"]
+    assert detail.ctor_calls == ["Factory", "configure"]
 
 
 def test_tsx(tmp_path):
