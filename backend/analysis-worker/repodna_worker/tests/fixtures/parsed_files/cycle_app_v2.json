@@ -1,0 +1,184 @@
+[
+  {
+    "path": "cyc/main.py",
+    "language": "python",
+    "loc": 8,
+    "imports": [
+      {
+        "module": "cyc.a",
+        "names": [
+          "start"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "main",
+        "start_line": 3,
+        "end_line": 7,
+        "loc": 4,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "930c14d92e292dc1",
+        "body_hash_exact": "25d1a573149b6494",
+        "body_token_count": 28,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  },
+  {
+    "path": "cyc/a.py",
+    "language": "python",
+    "loc": 20,
+    "imports": [
+      {
+        "module": "cyc.b",
+        "names": [
+          "step_b"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "start",
+        "start_line": 4,
+        "end_line": 9,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "f92a59a754e5d0b7",
+        "body_hash_exact": "aa1c707b9c7bcc00",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "step_a",
+        "start_line": 12,
+        "end_line": 17,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "11681e3a262d0bc9",
+        "body_hash_exact": "03ff6f3ca0d22f07",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "cyc/b.py",
+    "language": "python",
+    "loc": 20,
+    "imports": [
+      {
+        "module": "cyc.c",
+        "names": [
+          "step_c"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "step_b",
+        "start_line": 4,
+        "end_line": 9,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "822e8d668e3c8797",
+        "body_hash_exact": "051dd2b756b2b02d",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "helper_b",
+        "start_line": 12,
+        "end_line": 17,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "6732448ac00fbfe7",
+        "body_hash_exact": "41edd2c6f4a69745",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "cyc/c.py",
+    "language": "python",
+    "loc": 20,
+    "imports": [
+      {
+        "module": "cyc.a",
+        "names": [
+          "step_a"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "step_c",
+        "start_line": 4,
+        "end_line": 9,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "3ad3d363425f9b6f",
+        "body_hash_exact": "40309081a106cdfd",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "helper_c",
+        "start_line": 12,
+        "end_line": 17,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "da2a1ecd517924e4",
+        "body_hash_exact": "9b0d272ac9fda4dd",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  }
+]

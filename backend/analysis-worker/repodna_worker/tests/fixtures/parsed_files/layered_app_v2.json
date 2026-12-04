@@ -1,0 +1,995 @@
+[
+  {
+    "path": "app/main.py",
+    "language": "python",
+    "loc": 12,
+    "imports": [
+      {
+        "module": "app.controllers.user_controller",
+        "names": [
+          "create_app"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "main",
+        "start_line": 5,
+        "end_line": 11,
+        "loc": 6,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "419cdac03f2ad8d3",
+        "body_hash_exact": "fb6fdd0d62d5cde6",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "app/controllers/user_controller.py",
+    "language": "python",
+    "loc": 40,
+    "imports": [
+      {
+        "module": "app.services.user_service",
+        "names": [
+          "UserService"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "app.utils.strings",
+        "names": [
+          "format_name"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "app.utils.formatters",
+        "names": [
+          "render_label"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "app.utils.validators",
+        "names": [
+          "validate_email"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "get_user",
+        "start_line": 8,
+        "end_line": 14,
+        "loc": 6,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "d7bc14c4088c0197",
+        "body_hash_exact": "d50e1379af86eb79",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "create_user_endpoint",
+        "start_line": 18,
+        "end_line": 30,
+        "loc": 12,
+        "params": [
+          "payload"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "5045b38291478bbb",
+        "body_hash_exact": "f1e48194c08ac284",
+        "body_token_count": 84,
+        "max_typecheck_chain": 0,
+        "max_nesting": 2
+      },
+      {
+        "name": "create_app",
+        "start_line": 34,
+        "end_line": 39,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "654145ea9b8cf84c",
+        "body_hash_exact": "0a0c476a6ff22723",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [
+      {
+        "name": "get_user",
+        "start_line": 10,
+        "caller": "get_user",
+        "receiver": "service"
+      },
+      {
+        "name": "create_account",
+        "start_line": 24,
+        "caller": "create_user_endpoint",
+        "receiver": "service"
+      }
+    ],
+    "comment_lines": 3,
+    "class_details": []
+  },
+  {
+    "path": "app/services/user_service.py",
+    "language": "python",
+    "loc": 290,
+    "imports": [
+      {
+        "module": "flask",
+        "names": [
+          "jsonify"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "sqlalchemy",
+        "names": [
+          "select"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "app.repositories.user_repository",
+        "names": [
+          "UserRepository"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "app.utils.strings",
+        "names": [
+          "format_name"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "__init__",
+        "start_line": 12,
+        "end_line": 20,
+        "loc": 8,
+        "params": [
+          "db"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "8d3bb9564b415ab3",
+        "body_hash_exact": "020d077f29d07d92",
+        "body_token_count": 40,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "create_account",
+        "start_line": 22,
+        "end_line": 107,
+        "loc": 85,
+        "params": [
+          "name",
+          "email",
+          "phone",
+          "address",
+          "city",
+          "country",
+          "plan",
+          "referral"
+        ],
+        "param_count": 8,
+        "comment_lines": 4,
+        "body_hash": "fb9f3bea6186b9b2",
+        "body_hash_exact": "c71079ac87aaae05",
+        "body_token_count": 595,
+        "max_typecheck_chain": 0,
+        "max_nesting": 4
+      },
+      {
+        "name": "apply_discount",
+        "start_line": 110,
+        "end_line": 130,
+        "loc": 20,
+        "params": [
+          "user",
+          "amount"
+        ],
+        "param_count": 2,
+        "comment_lines": 0,
+        "body_hash": "064f79fda44c2931",
+        "body_hash_exact": "83d10d3f0b4bff16",
+        "body_token_count": 140,
+        "max_typecheck_chain": 6,
+        "max_nesting": 2
+      },
+      {
+        "name": "get_user",
+        "start_line": 135,
+        "end_line": 140,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "1d6923496c980d60",
+        "body_hash_exact": "cadf484d5b952c28",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "update_email",
+        "start_line": 143,
+        "end_line": 148,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "6f87819bb2940f11",
+        "body_hash_exact": "f880063bf8a44567",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "delete_user",
+        "start_line": 151,
+        "end_line": 156,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "b6b70275d0bf7192",
+        "body_hash_exact": "86aee6f7897b031e",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "list_users",
+        "start_line": 159,
+        "end_line": 164,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "894c568bed07f392",
+        "body_hash_exact": "90dd443e9ac65496",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "activate",
+        "start_line": 167,
+        "end_line": 172,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "b29332aed8ad65e3",
+        "body_hash_exact": "64d31128bfb60ccd",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "deactivate",
+        "start_line": 175,
+        "end_line": 180,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "7e2f1663bbdb8c0f",
+        "body_hash_exact": "539999088d3f0d6a",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "reset_password",
+        "start_line": 183,
+        "end_line": 188,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "d6639bddddedbacb",
+        "body_hash_exact": "46668c17a465795c",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "change_plan",
+        "start_line": 191,
+        "end_line": 196,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "c5e531ba1b3951d5",
+        "body_hash_exact": "af0e07ce056b376b",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "send_welcome",
+        "start_line": 199,
+        "end_line": 204,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "d93a6d26843c4a6e",
+        "body_hash_exact": "b53f5525de693e56",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "send_invoice",
+        "start_line": 207,
+        "end_line": 212,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "2f01f90f68703e56",
+        "body_hash_exact": "166a9699e84dcbef",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "export_csv",
+        "start_line": 215,
+        "end_line": 220,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "0e8d91c4e77d0142",
+        "body_hash_exact": "2c5eaaea80a879ea",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "import_csv",
+        "start_line": 223,
+        "end_line": 228,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "8f7661a064f970ca",
+        "body_hash_exact": "486937a4ca1b95c2",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "audit",
+        "start_line": 231,
+        "end_line": 236,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "89b484dffb76e473",
+        "body_hash_exact": "730842b064201d12",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "lock",
+        "start_line": 239,
+        "end_line": 244,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "363258aab171f892",
+        "body_hash_exact": "c47ffdb4799ee603",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "unlock",
+        "start_line": 247,
+        "end_line": 252,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "1eda0c27fe1cb442",
+        "body_hash_exact": "782887525d878fea",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "merge_accounts",
+        "start_line": 255,
+        "end_line": 260,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "00f45ce5dda8512b",
+        "body_hash_exact": "802c52d7619b3b02",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "count_active",
+        "start_line": 263,
+        "end_line": 268,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "ea969a80a701fc65",
+        "body_hash_exact": "3230dd841c0debe7",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "find_by_email",
+        "start_line": 271,
+        "end_line": 276,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "c6ca1ef6c62400c9",
+        "body_hash_exact": "3f5d21a47eacd79a",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "refresh_token",
+        "start_line": 279,
+        "end_line": 284,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "0aa8b5c9ae5adcac",
+        "body_hash_exact": "e3acd330058ee189",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "UserService",
+        "start_line": 10,
+        "end_line": 288,
+        "loc": 278
+      }
+    ],
+    "calls": [
+      {
+        "name": "UserRepository",
+        "start_line": 13,
+        "caller": "__init__",
+        "receiver": null
+      },
+      {
+        "name": "EmailClient",
+        "start_line": 14,
+        "caller": "__init__",
+        "receiver": null
+      },
+      {
+        "name": "AuditLogger",
+        "start_line": 15,
+        "caller": "__init__",
+        "receiver": null
+      },
+      {
+        "name": "save",
+        "start_line": 60,
+        "caller": "create_account",
+        "receiver": "repo"
+      },
+      {
+        "name": "send",
+        "start_line": 70,
+        "caller": "create_account",
+        "receiver": "mailer"
+      }
+    ],
+    "comment_lines": 12,
+    "class_details": [
+      {
+        "name": "UserService",
+        "start_line": 10,
+        "end_line": 288,
+        "bases": [],
+        "methods": [
+          "__init__",
+          "create_account",
+          "apply_discount",
+          "get_user",
+          "update_email",
+          "delete_user",
+          "list_users",
+          "activate",
+          "deactivate",
+          "reset_password",
+          "change_plan",
+          "send_welcome",
+          "send_invoice",
+          "export_csv",
+          "import_csv",
+          "audit",
+          "lock",
+          "unlock",
+          "merge_accounts",
+          "count_active",
+          "find_by_email",
+          "refresh_token"
+        ],
+        "attributes": [
+          "_db",
+          "_repo",
+          "_mailer",
+          "_logger",
+          "_cache",
+          "_config",
+          "_session",
+          "_clock",
+          "_queue",
+          "_metrics",
+          "_flags",
+          "_limits",
+          "_retries",
+          "_timeout"
+        ],
+        "ctor_calls": [
+          "UserRepository",
+          "EmailClient",
+          "AuditLogger"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "app/repositories/user_repository.py",
+    "language": "python",
+    "loc": 45,
+    "imports": [
+      {
+        "module": "sqlalchemy",
+        "names": [
+          "select"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "app.models.user",
+        "names": [
+          "User"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "__init__",
+        "start_line": 8,
+        "end_line": 11,
+        "loc": 3,
+        "params": [
+          "session"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "f9ac3d9839797db7",
+        "body_hash_exact": "16b90718ff2f616a",
+        "body_token_count": 21,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "find_by_id",
+        "start_line": 12,
+        "end_line": 18,
+        "loc": 6,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "f1cd06aea0a46280",
+        "body_hash_exact": "d05536d4c7ba02dc",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "find_all",
+        "start_line": 20,
+        "end_line": 25,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "a83c016019d7b80f",
+        "body_hash_exact": "f14e0d6db166f074",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "save",
+        "start_line": 27,
+        "end_line": 33,
+        "loc": 6,
+        "params": [
+          "user"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "bf9dbec297d1509c",
+        "body_hash_exact": "946d86a4f69937e9",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "delete",
+        "start_line": 35,
+        "end_line": 40,
+        "loc": 5,
+        "params": [
+          "user_id"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "0f6c812fcd1f6c74",
+        "body_hash_exact": "d9358ea8f9b2b3d8",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "UserRepository",
+        "start_line": 6,
+        "end_line": 46,
+        "loc": 40
+      }
+    ],
+    "calls": [],
+    "comment_lines": 2,
+    "class_details": [
+      {
+        "name": "UserRepository",
+        "start_line": 6,
+        "end_line": 46,
+        "bases": [],
+        "methods": [
+          "__init__",
+          "find_by_id",
+          "find_all",
+          "save",
+          "delete"
+        ],
+        "attributes": [
+          "_session"
+        ],
+        "ctor_calls": []
+      }
+    ]
+  },
+  {
+    "path": "app/models/user.py",
+    "language": "python",
+    "loc": 18,
+    "imports": [],
+    "functions": [],
+    "classes": [
+      {
+        "name": "User",
+        "start_line": 4,
+        "end_line": 16,
+        "loc": 12
+      }
+    ],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": [
+      {
+        "name": "User",
+        "start_line": 4,
+        "end_line": 16,
+        "bases": [],
+        "methods": [],
+        "attributes": [
+          "id",
+          "name",
+          "email"
+        ],
+        "ctor_calls": []
+      }
+    ]
+  },
+  {
+    "path": "app/utils/strings.py",
+    "language": "python",
+    "loc": 30,
+    "imports": [],
+    "functions": [
+      {
+        "name": "format_name",
+        "start_line": 4,
+        "end_line": 11,
+        "loc": 7,
+        "params": [
+          "first",
+          "last"
+        ],
+        "param_count": 2,
+        "comment_lines": 0,
+        "body_hash": "8707af468b94c5dd",
+        "body_hash_exact": "8dde98276f9fa71e",
+        "body_token_count": 55,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "check_email",
+        "start_line": 14,
+        "end_line": 23,
+        "loc": 9,
+        "params": [
+          "addr"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "82d9bc12d1350bac",
+        "body_hash_exact": "2b7848a9650317d0",
+        "body_token_count": 60,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 2,
+    "class_details": []
+  },
+  {
+    "path": "app/utils/formatters.py",
+    "language": "python",
+    "loc": 25,
+    "imports": [],
+    "functions": [
+      {
+        "name": "format_name",
+        "start_line": 4,
+        "end_line": 11,
+        "loc": 7,
+        "params": [
+          "first",
+          "last"
+        ],
+        "param_count": 2,
+        "comment_lines": 0,
+        "body_hash": "8707af468b94c5dd",
+        "body_hash_exact": "8dde98276f9fa71e",
+        "body_token_count": 55,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "render_label",
+        "start_line": 14,
+        "end_line": 20,
+        "loc": 6,
+        "params": [
+          "text"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "027520ba8f033149",
+        "body_hash_exact": "7663b10ee849cc66",
+        "body_token_count": 42,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "app/utils/validators.py",
+    "language": "python",
+    "loc": 15,
+    "imports": [],
+    "functions": [
+      {
+        "name": "validate_email",
+        "start_line": 4,
+        "end_line": 13,
+        "loc": 9,
+        "params": [
+          "value"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "82d9bc12d1350bac",
+        "body_hash_exact": "898dfbc37036fff6",
+        "body_token_count": 60,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "app/utils/legacy_helpers.py",
+    "language": "python",
+    "loc": 20,
+    "imports": [],
+    "functions": [
+      {
+        "name": "old_format",
+        "start_line": 4,
+        "end_line": 14,
+        "loc": 10,
+        "params": [
+          "value"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "3f52586230e66b60",
+        "body_hash_exact": "bb713b0b5f036211",
+        "body_token_count": 70,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  },
+  {
+    "path": "tests/test_user_service.py",
+    "language": "python",
+    "loc": 100,
+    "imports": [
+      {
+        "module": "app.services.user_service",
+        "names": [
+          "UserService"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "test_create_account_full",
+        "start_line": 5,
+        "end_line": 75,
+        "loc": 70,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "42db4f1cc1132b11",
+        "body_hash_exact": "c53ea7615b83f2a2",
+        "body_token_count": 490,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "test_format_name",
+        "start_line": 80,
+        "end_line": 87,
+        "loc": 7,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "8707af468b94c5dd",
+        "body_hash_exact": "8dde98276f9fa71e",
+        "body_token_count": 55,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  }
+]

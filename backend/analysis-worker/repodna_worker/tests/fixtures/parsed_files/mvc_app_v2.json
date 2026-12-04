@@ -1,0 +1,345 @@
+[
+  {
+    "path": "manage.py",
+    "language": "python",
+    "loc": 10,
+    "imports": [
+      {
+        "module": "shop.controllers.order_controller",
+        "names": [
+          "run"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "main",
+        "start_line": 3,
+        "end_line": 8,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "474ee206ce3fd199",
+        "body_hash_exact": "16cdb5d7e9acd162",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  },
+  {
+    "path": "shop/controllers/order_controller.py",
+    "language": "python",
+    "loc": 90,
+    "imports": [
+      {
+        "module": "shop.models.order",
+        "names": [
+          "Order"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "shop.views.order_view",
+        "names": [
+          "render_item"
+        ],
+        "is_relative": false,
+        "level": 0
+      },
+      {
+        "module": "shop.views.report_view",
+        "names": [
+          "render_grid"
+        ],
+        "is_relative": false,
+        "level": 0
+      }
+    ],
+    "functions": [
+      {
+        "name": "run",
+        "start_line": 6,
+        "end_line": 11,
+        "loc": 5,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "d7ef6675a7ff3833",
+        "body_hash_exact": "d706fb3058e13e18",
+        "body_token_count": 35,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "summarize_order",
+        "start_line": 14,
+        "end_line": 26,
+        "loc": 12,
+        "params": [
+          "order"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "88210080c2586a52",
+        "body_hash_exact": "7ea16c667c55c734",
+        "body_token_count": 84,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "build_report",
+        "start_line": 30,
+        "end_line": 44,
+        "loc": 14,
+        "params": [
+          "title",
+          "rows",
+          "start",
+          "end",
+          "owner",
+          "format",
+          "locale",
+          "currency",
+          "notes"
+        ],
+        "param_count": 9,
+        "comment_lines": 0,
+        "body_hash": "410ca6d931d3595e",
+        "body_hash_exact": "a48363b1e206b616",
+        "body_token_count": 98,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "process_rows",
+        "start_line": 50,
+        "end_line": 80,
+        "loc": 30,
+        "params": [
+          "rows"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "88eab65ea7ad56ce",
+        "body_hash_exact": "8bbdd27058debf4e",
+        "body_token_count": 210,
+        "max_typecheck_chain": 0,
+        "max_nesting": 6
+      }
+    ],
+    "classes": [],
+    "calls": [
+      {
+        "name": "get_items",
+        "start_line": 16,
+        "caller": "summarize_order",
+        "receiver": "order"
+      },
+      {
+        "name": "get_total",
+        "start_line": 17,
+        "caller": "summarize_order",
+        "receiver": "order"
+      },
+      {
+        "name": "get_discount",
+        "start_line": 18,
+        "caller": "summarize_order",
+        "receiver": "order"
+      },
+      {
+        "name": "get_tax",
+        "start_line": 19,
+        "caller": "summarize_order",
+        "receiver": "order"
+      },
+      {
+        "name": "get_shipping",
+        "start_line": 20,
+        "caller": "summarize_order",
+        "receiver": "order"
+      },
+      {
+        "name": "get_customer",
+        "start_line": 21,
+        "caller": "summarize_order",
+        "receiver": "order"
+      }
+    ],
+    "comment_lines": 4,
+    "class_details": []
+  },
+  {
+    "path": "shop/models/order.py",
+    "language": "python",
+    "loc": 30,
+    "imports": [],
+    "functions": [
+      {
+        "name": "get_items",
+        "start_line": 6,
+        "end_line": 10,
+        "loc": 4,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "298361d90284bb42",
+        "body_hash_exact": "7697619668306607",
+        "body_token_count": 28,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      },
+      {
+        "name": "get_total",
+        "start_line": 12,
+        "end_line": 16,
+        "loc": 4,
+        "params": [],
+        "param_count": 0,
+        "comment_lines": 0,
+        "body_hash": "d19d6f9bcda3e5bf",
+        "body_hash_exact": "190c97f32c1fed19",
+        "body_token_count": 28,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [
+      {
+        "name": "Order",
+        "start_line": 4,
+        "end_line": 28,
+        "loc": 24
+      }
+    ],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": [
+      {
+        "name": "Order",
+        "start_line": 4,
+        "end_line": 28,
+        "bases": [],
+        "methods": [
+          "get_items",
+          "get_total"
+        ],
+        "attributes": [
+          "items",
+          "total",
+          "customer"
+        ],
+        "ctor_calls": []
+      }
+    ]
+  },
+  {
+    "path": "shop/views/order_view.py",
+    "language": "python",
+    "loc": 70,
+    "imports": [],
+    "functions": [
+      {
+        "name": "render_item",
+        "start_line": 5,
+        "end_line": 30,
+        "loc": 25,
+        "params": [
+          "item"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "74cb9bc91e2d06e5",
+        "body_hash_exact": "675578e63ad8a439",
+        "body_token_count": 175,
+        "max_typecheck_chain": 7,
+        "max_nesting": 3
+      },
+      {
+        "name": "render_table",
+        "start_line": 40,
+        "end_line": 49,
+        "loc": 9,
+        "params": [
+          "items"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "4f0869dfe259ff15",
+        "body_hash_exact": "8c3a97da8ee3d260",
+        "body_token_count": 60,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 2,
+    "class_details": []
+  },
+  {
+    "path": "shop/views/report_view.py",
+    "language": "python",
+    "loc": 25,
+    "imports": [],
+    "functions": [
+      {
+        "name": "render_grid",
+        "start_line": 5,
+        "end_line": 14,
+        "loc": 9,
+        "params": [
+          "cells"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "4f0869dfe259ff15",
+        "body_hash_exact": "b7df0ec812fe9192",
+        "body_token_count": 60,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 1,
+    "class_details": []
+  },
+  {
+    "path": "shop/views/old_view.py",
+    "language": "python",
+    "loc": 15,
+    "imports": [],
+    "functions": [
+      {
+        "name": "render_old",
+        "start_line": 3,
+        "end_line": 11,
+        "loc": 8,
+        "params": [
+          "data"
+        ],
+        "param_count": 1,
+        "comment_lines": 0,
+        "body_hash": "e53472b688985888",
+        "body_hash_exact": "c14e411c038870a4",
+        "body_token_count": 56,
+        "max_typecheck_chain": 0,
+        "max_nesting": 1
+      }
+    ],
+    "classes": [],
+    "calls": [],
+    "comment_lines": 0,
+    "class_details": []
+  }
+]
