@@ -17,3 +17,4 @@ rules:
           - pattern: yaml.unsafe_load(...)
           - pattern: jsYaml.load(...)
           - pattern: YAML.load(...)
+      - pattern-not: 'yaml.load(..., Loader=yaml.SafeLoader)'

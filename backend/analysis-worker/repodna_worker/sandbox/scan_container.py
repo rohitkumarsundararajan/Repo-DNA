@@ -21,6 +21,8 @@ _RULES_MOUNT = "/rules"
 _COMMANDS: dict[str, list[str]] = {
     "semgrep": [
         "semgrep",
+        "--metrics=off",
+        "--disable-version-check",
         "--config",
         f"{_RULES_MOUNT}/semgrep-rules",
         "--json",
@@ -31,10 +33,14 @@ _COMMANDS: dict[str, list[str]] = {
         "detect",
         "--source",
         _REPO_MOUNT,
+        "--no-git",
         "--config",
         f"{_RULES_MOUNT}/gitleaks.toml",
         "--report-format",
         "json",
+        "--report-path",
+        "/dev/stdout",
+        "--redact",
         "--no-banner",
         "--exit-code",
         "0",
@@ -77,13 +83,20 @@ def run_scanner(repo_path: str | Path, tool: str, timeout: int | None = None) ->
         )
 
         try:
-            container.wait(timeout=timeout if timeout is not None else config.SCAN_TIMEOUT_SECONDS)
+            result = container.wait(
+                timeout=timeout if timeout is not None else config.SCAN_TIMEOUT_SECONDS
+            )
         except (TimeoutError, requests.exceptions.ReadTimeout):
             _kill(container, tool)
-            output = _logs(container)
+            _log_stderr(container, tool)
+            output = _logs(container, stdout=True, stderr=False)
             return _cap_output(f"{PARTIAL_MARKER}\n{output}")
 
-        return _cap_output(_logs(container))
+        exit_code = result.get("StatusCode") if isinstance(result, dict) else None
+        if exit_code != 0:
+            _log_stderr(container, tool)
+            raise RuntimeError(f"{tool} scanner exited with status {exit_code}")
+        return _cap_output(_logs(container, stdout=True, stderr=False))
     finally:
         if container is not None:
             try:
@@ -92,11 +105,17 @@ def run_scanner(repo_path: str | Path, tool: str, timeout: int | None = None) ->
                 log.warning("could not remove scanner container %s", getattr(container, "short_id", "<unknown>"))
 
 
-def _logs(container: Any) -> str:
-    raw = container.logs(stdout=True, stderr=True)
+def _logs(container: Any, *, stdout: bool, stderr: bool) -> str:
+    raw = container.logs(stdout=stdout, stderr=stderr)
     if isinstance(raw, bytes):
         return raw.decode("utf-8", errors="replace")
     return str(raw)
+
+
+def _log_stderr(container: Any, tool: str) -> None:
+    stderr = _logs(container, stdout=False, stderr=True).strip()
+    if stderr:
+        log.error("%s scanner stderr: %s", tool, stderr)
 
 
 def _cap_output(output: str) -> str:

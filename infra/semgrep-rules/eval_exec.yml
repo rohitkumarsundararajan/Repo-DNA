@@ -11,6 +11,6 @@ rules:
       rule_id: SECURITY_EVAL_EXEC
     patterns:
       - pattern-either:
-          - pattern: eval(...)
-          - pattern: exec(...)
+          - pattern: eval($DATA)
+          - pattern: exec($DATA)
           - pattern: Function(...)

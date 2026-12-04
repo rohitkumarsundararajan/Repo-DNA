@@ -31,7 +31,7 @@ class Finding:
     message: str = ""
     severity: str = "info"
     category: str = ""
-    confidence: float | None = None
+    confidence: str | float | None = None
     evidence: Mapping[str, Any] = field(default_factory=dict)
     fingerprint: str | None = None
     body_hash: str | None = None
