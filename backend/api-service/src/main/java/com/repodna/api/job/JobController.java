@@ -27,8 +27,12 @@ public class JobController {
     private final JobService jobService;
     private final SectionQueryService sectionQueryService;
 
-    public JobController(JobService jobService, SectionQueryService sectionQueryService) {
+    private final SubmitRateLimiter submitRateLimiter;
+
+    public JobController(JobService jobService, SectionQueryService sectionQueryService,
+                         SubmitRateLimiter submitRateLimiter) {
         this.jobService = jobService;
+        this.submitRateLimiter = submitRateLimiter;
         this.sectionQueryService = sectionQueryService;
     }
 
@@ -37,7 +41,8 @@ public class JobController {
     public ResponseEntity<JobCreatedResponse> submitUrl(@Valid @RequestBody CreateJobRequest request,
                                                         Authentication authentication) {
         Long userId = jobService.currentUserId(authentication);
-        Job job = jobService.createFromUrl(userId, request.repoUrl());
+        Job job = submitRateLimiter.submit(userId,
+                () -> jobService.createFromUrl(userId, request.repoUrl()));
         return ResponseEntity.status(HttpStatus.CREATED).body(new JobCreatedResponse(job.getId()));
     }
 
@@ -46,7 +51,7 @@ public class JobController {
     public ResponseEntity<JobCreatedResponse> submitZip(@RequestParam("file") MultipartFile file,
                                                         Authentication authentication) {
         Long userId = jobService.currentUserId(authentication);
-        Job job = jobService.createFromZip(userId, file);
+        Job job = submitRateLimiter.submit(userId, () -> jobService.createFromZip(userId, file));
         return ResponseEntity.status(HttpStatus.CREATED).body(new JobCreatedResponse(job.getId()));
     }
 
