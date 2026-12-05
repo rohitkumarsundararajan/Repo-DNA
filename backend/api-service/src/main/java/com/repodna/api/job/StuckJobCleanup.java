@@ -16,10 +16,14 @@ public class StuckJobCleanup {
     private final JdbcTemplate jdbc;
     private final int timeoutMinutes;
 
+    private final int sectionTimeoutMinutes;
+
     public StuckJobCleanup(JdbcTemplate jdbc,
-                           @Value("${app.jobs.running-timeout-minutes:10}") int timeoutMinutes) {
+                           @Value("${app.jobs.running-timeout-minutes:10}") int timeoutMinutes,
+                           @Value("${app.intelligence.timeout-minutes:10}") int sectionTimeoutMinutes) {
         this.jdbc = jdbc;
         this.timeoutMinutes = timeoutMinutes;
+        this.sectionTimeoutMinutes = sectionTimeoutMinutes;
     }
 
     @Scheduled(initialDelay = 60_000, fixedDelay = 60_000)
@@ -31,6 +35,20 @@ public class StuckJobCleanup {
                 timeoutMinutes);
         if (failed > 0) {
             log.warn("Marked {} stuck job(s) as FAILED (worker_timeout, limit {} min)", failed, timeoutMinutes);
+        }
+    }
+
+    /** Fails analysis sections that never finished. The job status is left unchanged. */
+    @Scheduled(initialDelay = 60_000, fixedDelay = 60_000)
+    public void cleanupStuckSections() {
+        int failed = jdbc.update(
+                "UPDATE job_sections SET status = 'FAILED', reason = 'section_timeout', finished_at = now() "
+                        + "WHERE status IN ('PENDING', 'RUNNING') "
+                        + "AND COALESCE(started_at, created_at) < now() - (? * interval '1 minute')",
+                sectionTimeoutMinutes);
+        if (failed > 0) {
+            log.warn("Marked {} stuck section(s) as FAILED (section_timeout, limit {} min)",
+                    failed, sectionTimeoutMinutes);
         }
     }
 }

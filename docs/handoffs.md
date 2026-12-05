@@ -163,8 +163,10 @@ Services:
 | `postgres` | `postgres:16` | Database (named volume, healthcheck) |
 | `redis` | `redis:7` | Job queue |
 | `sandbox-image` | `infra/sandbox.Dockerfile` | Builds the `repodna-sandbox` image once and exits |
+| `scanner-image` | `infra/scanner.Dockerfile` | Builds the `repodna-scanner` image (Semgrep, Gitleaks, rules) once and exits |
+| `docker-proxy` | `tecnativa/docker-socket-proxy` | Only holder of the Docker socket; the worker reaches Docker through it |
 | `api-service` | `backend/api-service/Dockerfile` (Java 21 base) | REST API; saves uploaded ZIPs to the `uploads` volume |
-| `analysis-worker` | `backend/analysis-worker/Dockerfile` (Python 3.12, built from the repo root so it contains `contract/`) | Analysis pipeline; reads ZIPs from the `uploads` volume (read-only); starts sandbox containers through the Docker socket |
+| `analysis-worker` | `backend/analysis-worker/Dockerfile` (Python 3.12, built from the repo root so it contains `contract/`) | Analysis pipeline; reads ZIPs from the `uploads` volume (read-only); starts sandbox and scanner containers through `docker-proxy` |
 
 Flyway applies the migrations in `db/migrations/` when the API starts. Never edit an already applied migration; add a new `V` file.
 
@@ -202,7 +204,28 @@ Notes:
 - Only the clone runs in the sandbox. Parsing and metrics run in the worker container but only read files; they never execute repository code.
 - A repository with no Python, JavaScript or TypeScript files fails with a clear message instead of getting perfect scores.
 - Self imports (a file importing itself) are not reported as cycles; the contract needs at least two files.
-- The worker has Docker socket access (needed to start sandboxes), which is equivalent to root on the host. Run it on a trusted host only; a socket proxy is the next hardening step.
+- The worker reaches Docker only through `docker-proxy` (see Docker access below).
+
+## Docker access
+
+**Decision:** the worker no longer mounts the Docker socket. A `docker-proxy` service holds it and allows only the container and image parts of the Docker API; the worker connects with `DOCKER_HOST=tcp://docker-proxy:2375` on an internal network.
+
+**Why:** it removes access to volumes, networks, exec, secrets, swarm and system settings with one extra service and no change to how containers are started. A separate spawner service or rootless Docker would be stronger but is more work than Phase 2 allows.
+
+**Remaining risk:** a taken-over worker could still create a container with unsafe settings (for example a host folder mount). Run the stack on a trusted host. Rootless Docker is the next hardening step.
+
+## Scanner containers
+
+- Image: `repodna-scanner:latest` (`SCANNER_IMAGE`), built from `infra/scanner.Dockerfile`. Rules are inside the image, so rebuild it after changing `infra/semgrep-rules/` or `infra/gitleaks.toml`.
+- Rebuild: `docker compose build scanner-image`.
+- Each scan: new container, no network, non-root, no capabilities, memory, CPU and process limits. The worker copies the repository into `/repo` as read-only files (no host folder is mounted).
+- Scanner output reports paths under `/repo/`; strip that prefix before creating findings. Semgrep rule ids are prefixed with `semgrep-rules.`; use `metadata.rule_id`.
+
+## Submit limits
+
+`POST /jobs` answers `429` with a `Retry-After` header when a user has submitted `SUBMIT_RATE_LIMIT_PER_HOUR` (20) jobs in the last hour or has `MAX_ACTIVE_JOBS_PER_USER` (3) jobs still being analysed (queued, running, or done with open sections).
+
+Sections still open after `INTELLIGENCE_TIMEOUT_MINUTES` (10) become `FAILED` with reason `section_timeout`.
 
 ## 10. Open items
 

@@ -1,3 +1,6 @@
+import io
+import tarfile
+
 import pytest
 
 from repodna_worker.sandbox import scan_container
@@ -12,6 +15,15 @@ class _Container:
         self.exit_code = exit_code
         self.killed = False
         self.removed = False
+        self.started = False
+        self.archive = None
+
+    def put_archive(self, path, data):
+        self.archive = (path, data.read())
+        return True
+
+    def start(self):
+        self.started = True
 
     def wait(self, timeout=None):
         if self.timeout:
@@ -38,12 +50,16 @@ class _Client:
         self.kwargs = None
         self.containers = self
 
-    def run(self, _image, **kwargs):
+    def create(self, _image, **kwargs):
         self.kwargs = kwargs
         return self.container
 
 
-def test_scanner_mounts_repo_read_only_and_disables_network(tmp_path, monkeypatch):
+def test_scanner_copies_repo_read_only_and_disables_network(tmp_path, monkeypatch):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "app.py").write_text("x = 1\n")
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / "config").write_text("secret")
     container = _Container()
     client = _Client(container)
     monkeypatch.setattr(scan_container.docker, "from_env", lambda: client)
@@ -53,9 +69,15 @@ def test_scanner_mounts_repo_read_only_and_disables_network(tmp_path, monkeypatc
     assert output == '{"findings":[]}'
     assert client.kwargs["network_mode"] == "none"
     assert client.kwargs["user"] == "10001:10001"
-    assert client.kwargs["volumes"] == {
-        str(tmp_path.resolve()): {"bind": "/repo", "mode": "ro"}
-    }
+    assert "volumes" not in client.kwargs
+    path, data = container.archive
+    assert path == "/repo"
+    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+        entries = {item.name: item for item in tar.getmembers()}
+    assert sorted(entries) == ["src", "src/app.py"]
+    assert entries["src/app.py"].mode == 0o444
+    assert entries["src/app.py"].uid == 0
+    assert container.started is True
     assert client.kwargs["command"][0] == "semgrep"
     assert "--metrics=off" in client.kwargs["command"]
     assert "--disable-version-check" in client.kwargs["command"]

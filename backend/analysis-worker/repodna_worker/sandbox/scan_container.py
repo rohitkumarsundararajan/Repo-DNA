@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import tarfile
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -15,8 +17,8 @@ from ..consumer import config
 log = logging.getLogger("repodna.sandbox.scanner")
 
 PARTIAL_MARKER = "[PARTIAL] scanner timed out"
-_REPO_MOUNT = "/repo"
-_RULES_MOUNT = "/rules"
+_REPO_DIR = "/repo"
+_RULES_DIR = "/rules"
 
 _COMMANDS: dict[str, list[str]] = {
     "semgrep": [
@@ -24,18 +26,18 @@ _COMMANDS: dict[str, list[str]] = {
         "--metrics=off",
         "--disable-version-check",
         "--config",
-        f"{_RULES_MOUNT}/semgrep-rules",
+        f"{_RULES_DIR}/semgrep-rules",
         "--json",
-        _REPO_MOUNT,
+        _REPO_DIR,
     ],
     "gitleaks": [
         "gitleaks",
         "detect",
         "--source",
-        _REPO_MOUNT,
+        _REPO_DIR,
         "--no-git",
         "--config",
-        f"{_RULES_MOUNT}/gitleaks.toml",
+        f"{_RULES_DIR}/gitleaks.toml",
         "--report-format",
         "json",
         "--report-path",
@@ -62,16 +64,14 @@ def run_scanner(repo_path: str | Path, tool: str, timeout: int | None = None) ->
     client = docker.from_env()
     container: Any = None
     try:
-        container = client.containers.run(
+        # The repository is copied in, not mounted: a path inside the worker container
+        # means nothing to the Docker engine that starts the scanner.
+        container = client.containers.create(
             config.SCANNER_IMAGE,
             command=command,
-            detach=True,
-            working_dir=_REPO_MOUNT,
+            working_dir=_REPO_DIR,
             network_mode="none",
             user="10001:10001",
-            volumes={
-                str(repository): {"bind": _REPO_MOUNT, "mode": "ro"},
-            },
             mem_limit=config.SCANNER_MEMORY,
             memswap_limit=config.SCANNER_MEMORY,
             nano_cpus=int(config.SCANNER_CPUS * 1_000_000_000),
@@ -82,11 +82,14 @@ def run_scanner(repo_path: str | Path, tool: str, timeout: int | None = None) ->
             labels={"repodna.role": "scanner", "repodna.tool": tool},
         )
 
+        _copy_repository(container, repository)
+        container.start()
+
         try:
             result = container.wait(
                 timeout=timeout if timeout is not None else config.SCAN_TIMEOUT_SECONDS
             )
-        except (TimeoutError, requests.exceptions.ReadTimeout):
+        except (TimeoutError, requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError):
             _kill(container, tool)
             _log_stderr(container, tool)
             output = _logs(container, stdout=True, stderr=False)
@@ -103,6 +106,31 @@ def run_scanner(repo_path: str | Path, tool: str, timeout: int | None = None) ->
                 container.remove(force=True)
             except DockerException:
                 log.warning("could not remove scanner container %s", getattr(container, "short_id", "<unknown>"))
+
+
+def _copy_repository(container: Any, repository: Path) -> None:
+    """Copy regular files into the container as root-owned, read-only entries.
+
+    The scanner runs as another user, so it cannot change them. Git metadata and
+    links are left out.
+    """
+
+    with tempfile.TemporaryFile(dir=config.WORK_DIR) as archive:
+        with tarfile.open(fileobj=archive, mode="w", dereference=False) as tar:
+            for entry in sorted(repository.iterdir()):
+                tar.add(entry, arcname=entry.name, filter=_read_only_entry)
+        archive.seek(0)
+        if not container.put_archive(_REPO_DIR, archive):
+            raise RuntimeError("could not copy the repository into the scanner container")
+
+
+def _read_only_entry(info: tarfile.TarInfo) -> tarfile.TarInfo | None:
+    if Path(info.name).name == ".git" or not (info.isfile() or info.isdir()):
+        return None
+    info.uid = info.gid = 0
+    info.uname = info.gname = "root"
+    info.mode = 0o555 if info.isdir() else 0o444
+    return info
 
 
 def _logs(container: Any, *, stdout: bool, stderr: bool) -> str:

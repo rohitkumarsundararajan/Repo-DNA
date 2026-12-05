@@ -41,6 +41,29 @@ services:
     command: ["true"]
     restart: "no"
 
+  # Builds the image used for the disposable scanner containers, then exits.
+  scanner-image:
+    build:
+      context: .
+      dockerfile: scanner.Dockerfile
+    image: repodna-scanner:latest
+    command: ["true"]
+    restart: "no"
+
+  # The only service that holds the Docker socket. The worker talks to it over a
+  # private network and only the parts of the Docker API listed here are allowed.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:v0.4.2
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      POST: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker-api
+
   api-service:
     build:
       context: ../backend/api-service
@@ -90,6 +113,10 @@ services:
         condition: service_started
       sandbox-image:
         condition: service_completed_successfully
+      scanner-image:
+        condition: service_completed_successfully
+      docker-proxy:
+        condition: service_started
     environment:
       REDIS_HOST: redis
       QUEUE_KEY: ${QUEUE_JOBS_KEY:-repodna:jobs}
@@ -97,21 +124,30 @@ services:
       API_URL: http://api-service:8080
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY in infra/.env}
       SANDBOX_IMAGE: repodna-sandbox:latest
+      SCANNER_IMAGE: repodna-scanner:latest
+      SCAN_TIMEOUT_SECONDS: ${SCAN_TIMEOUT_SECONDS:-60}
+      # Sandbox and scanner containers are started through the proxy, not the socket.
+      DOCKER_HOST: tcp://docker-proxy:2375
       ZIP_ROOT: /data/uploads
       # Must stay below the API's JOB_RUNNING_TIMEOUT_MINUTES (default 10 min = 600 s).
       JOB_TIMEOUT_SECONDS: ${JOB_TIMEOUT_SECONDS:-480}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
-      # Lets the worker start the disposable sandbox container for each job
-      # (through the Python Docker SDK, not the Docker CLI).
-      - /var/run/docker.sock:/var/run/docker.sock
       - uploads:/data/uploads:ro
+    networks:
+      - default
+      - docker-api
     healthcheck:
       test: ["CMD", "python", "-c", "import os, redis; redis.Redis(host=os.environ.get('REDIS_HOST', 'redis'), socket_timeout=3).ping()"]
       interval: 15s
       timeout: 5s
       retries: 5
       start_period: 10s
+
+networks:
+  default:
+  docker-api:
+    internal: true  # no route out; only the worker and the proxy join it
 
 volumes:
   pgdata:
