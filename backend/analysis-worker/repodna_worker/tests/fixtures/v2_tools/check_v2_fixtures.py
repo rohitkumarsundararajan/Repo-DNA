@@ -193,7 +193,7 @@ def norm(value):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default=str(HERE / "parsed_files"))
+    ap.add_argument("--dir", default=str(HERE.parent / "parsed_files"))
     ap.add_argument("--repo", help="Repo-DNA root, to also check the Phase 1 loader")
     args = ap.parse_args()
     expected = json.loads((HERE / "expected_v2.json").read_text(encoding="utf-8"))

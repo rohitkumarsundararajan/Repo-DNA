@@ -2,7 +2,7 @@
 """Generate the hand-made ParsedFile v2 fixtures (Phase 2, task 1).
 
 Run:  python make_v2_fixtures.py
-Writes: parsed_files/*_v2.json and expected_v2.json (what each fixture plants).
+Writes: ../parsed_files/*_v2.json (next to the v1 fixtures) and expected_v2.json (next to this script).
 
 The v1 fixtures are NOT touched. Every v2 file is a superset of v1, so the
 Phase 1 loader (ParsedFile.from_dict) still reads these files.
@@ -12,7 +12,7 @@ import json
 import pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE / "parsed_files"
+OUT = HERE.parent / "parsed_files"
 
 
 def h(text):
