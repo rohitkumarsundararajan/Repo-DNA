@@ -41,7 +41,7 @@ _COMMANDS: dict[str, list[str]] = {
         "--report-format",
         "json",
         "--report-path",
-        "/dev/stdout",
+        "-",
         "--redact",
         "--no-banner",
         "--exit-code",
