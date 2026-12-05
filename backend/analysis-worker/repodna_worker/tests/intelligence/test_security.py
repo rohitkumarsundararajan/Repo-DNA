@@ -1,13 +1,20 @@
-"""Task 9 checks with a fake scanner (no Docker needed)."""
+"""Security section checks with a fake scanner (no Docker needed)."""
 
 import json
+import logging
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft7Validator
 
 from repodna_worker.intelligence.models import AnalysisContext, SectionStatus
-from repodna_worker.intelligence.runner import _normalize_result, _result_payload
+from repodna_worker.intelligence.runner import (
+    RunnerContext,
+    _normalize_result,
+    _result_payload,
+    run_sections,
+)
 from repodna_worker.intelligence.security import gitleaks_runner, semgrep_runner
 from repodna_worker.intelligence.security.scanner import UNSUPPORTED_REASON, run_security
 from repodna_worker.sandbox.scan_container import PARTIAL_MARKER
@@ -75,3 +82,35 @@ def test_crashes_do_not_leak(monkeypatch, tmp_path, broken, status):
     assert result.status == status
     assert SECRET not in (result.error or "")
     _payload(result)
+
+
+def test_secret_in_test_file_is_lowered_and_counted(monkeypatch, tmp_path):
+    leak = {**LEAK, "File": "/repo/tests/test_auth.py"}
+    _fake(monkeypatch, {**OUTPUT, "gitleaks": json.dumps([leak])})
+    payload = _payload(_run(tmp_path))
+    found = next(f for f in payload["findings"] if f["file"] == "tests/test_auth.py")
+    assert (found["severity"], found["confidence"]) == ("high", "low")
+    assert payload["summary"]["counts_by_severity"]["critical"] == 0
+    assert payload["summary"]["counts_by_severity"]["high"] == 2
+
+
+def test_secret_never_reaches_posts_or_logs(monkeypatch, tmp_path, caplog):
+    _fake(monkeypatch, OUTPUT)
+    posted = []
+
+    class Api:
+        def post_section_running(self, job_id, section):
+            pass
+
+        def post_section(self, job_id, section, payload):
+            posted.append(payload)
+
+    context = AnalysisContext(repo_path=tmp_path, languages=["Python"])
+    with caplog.at_level(logging.DEBUG):
+        run_sections(
+            RunnerContext(context, "job", Api()),
+            analyzers={"security": run_security},
+            executor_factory=ThreadPoolExecutor,
+        )
+    assert any(p["section"] == "security" and p["findings"] for p in posted)
+    assert SECRET not in json.dumps(posted) + caplog.text

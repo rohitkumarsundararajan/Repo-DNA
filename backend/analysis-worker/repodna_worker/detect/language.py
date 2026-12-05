@@ -2,14 +2,29 @@
 
 from __future__ import annotations
 
+import fnmatch
 import os
 from collections import defaultdict
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 IGNORED_DIRS = frozenset(
     {".git", "node_modules", "venv", ".venv", "dist", "build", "vendor", "__pycache__"}
 )
+
+NOISE_DIRS = IGNORED_DIRS | {"bower_components", "third_party", "generated", "__generated__", ".next"}
+NOISE_FILE_PATTERNS = (
+    "*.min.js", "*.min.css", "*.bundle.js", "*.generated.*", "*_pb2.py", "*_pb2_grpc.py",
+)
+
+
+def skip_noise(path: str) -> bool:
+    """True for a repository-relative path that is vendor, build, generated or minified."""
+    pure = PurePosixPath(path.replace("\\", "/"))
+    if any(part in NOISE_DIRS for part in pure.parts[:-1]):
+        return True
+    return any(fnmatch.fnmatchcase(pure.name.lower(), p) for p in NOISE_FILE_PATTERNS)
+
 
 EXTENSION_LANGUAGES = {
     ".py": "Python",
@@ -82,7 +97,7 @@ def detect_languages(root: str | os.PathLike) -> list[LanguageStat]:
             if language is None:
                 continue
             path = Path(dirpath) / filename
-            if path.is_symlink():
+            if path.is_symlink() or skip_noise(path.relative_to(root).as_posix()):
                 continue
             try:
                 lines = _count_loc(path)

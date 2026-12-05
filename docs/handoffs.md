@@ -227,6 +227,16 @@ Notes:
 
 Sections still open after `INTELLIGENCE_TIMEOUT_MINUTES` (10) become `FAILED` with reason `section_timeout`.
 
+## Timing repos
+
+Used for the limits task, the real-repo validation and the end-to-end run. Fill in the times after running them in compose.
+
+| Size | Repository | Core result | All sections |
+|---|---|---|---|
+| Small (Python) | https://github.com/pallets/itsdangerous | not measured | not measured |
+| Medium (JavaScript) | https://github.com/expressjs/express | not measured | not measured |
+| Large (TypeScript) | https://github.com/nestjs/nest | not measured | not measured |
+
 ## 10. Open items
 
 Decisions still to confirm with the team:

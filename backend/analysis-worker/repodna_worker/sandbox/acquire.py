@@ -44,7 +44,10 @@ def acquire_source(job: dict) -> Iterator[Path]:
     """Yield a folder holding the job's source code; it is deleted on exit."""
     source_type = job.get("source_type")
     if source_type == "git":
-        with clone_repo(job["repo_url"]) as path:
+        def remember(sha: str) -> None:
+            job["commit_sha"] = sha
+
+        with clone_repo(job["repo_url"], on_commit=remember) as path:
             yield path
     elif source_type == "zip":
         with _extract_upload(job["zip_path"]) as path:

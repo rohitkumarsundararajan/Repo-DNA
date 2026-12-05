@@ -6,7 +6,6 @@ import logging
 
 from ..fingerprint import assign_occurrences
 from ..models import AnalysisContext, Finding, SectionResult, SectionStatus
-from ..thresholds import is_test_file
 from .gitleaks_runner import run_gitleaks
 from .normalize import normalize_findings
 from .semgrep_runner import ToolRun, run_semgrep
@@ -30,14 +29,11 @@ def _safe_run(tool: str, runner, ctx: AnalysisContext) -> tuple[ToolRun, list[Fi
 
 
 def _counts(findings: list[Finding]) -> dict[str, int]:
+    """Counts as scanned; the runner recounts after its safety adjustments."""
+
     counts = dict.fromkeys(_SEVERITIES, 0)
     for finding in findings:
-        severity = finding.severity
-        # Mirrors the runner: a critical finding in a test or fixture file becomes high.
-        in_test = is_test_file(finding.file) or "/fixtures/" in f"/{finding.file}"
-        if severity == "critical" and (in_test or finding.confidence != "high"):
-            severity = "high"
-        counts[severity] += 1
+        counts[finding.severity] += 1
     return counts
 
 

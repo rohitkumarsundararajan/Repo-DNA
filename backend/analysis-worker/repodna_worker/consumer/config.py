@@ -28,6 +28,15 @@ def _float_setting(name: str, default: float) -> float:
         raise ValueError(f"{name} must be a number") from exc
 
 
+def _bool_setting(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    if value.strip().lower() not in ("true", "false"):
+        raise ValueError(f"{name} must be true or false")
+    return value.strip().lower() == "true"
+
+
 def _list_setting(name: str, default: str) -> frozenset[str]:
     raw = os.getenv(name, default)
     return frozenset(item.strip().lower() for item in raw.split(",") if item.strip())
@@ -69,6 +78,15 @@ SCANNER_PIDS_LIMIT = _int_setting("SCANNER_PIDS_LIMIT", 256)
 MAX_SCAN_OUTPUT_CHARS = _int_setting("MAX_SCAN_OUTPUT_CHARS", 1_000_000)
 # Only these hosts may be cloned (defence in depth; the API validates too).
 ALLOWED_GIT_HOSTS = _list_setting("ALLOWED_GIT_HOSTS", "github.com,gitlab.com")
+
+# --- Phase 2 ----------------------------------------------------------------
+CLONE_DEPTH = max(1, _int_setting("CLONE_DEPTH", 1))
+# Larger source files are treated as noise and skipped.
+MAX_SOURCE_FILE_BYTES = _int_setting("MAX_SOURCE_FILE_BYTES", 1024 * 1024)
+MAX_FINDINGS_PER_SECTION = _int_setting("MAX_FINDINGS_PER_SECTION", 500)
+CACHE_ENABLED = _bool_setting("CACHE_ENABLED", True)
+# The scanner image already contains the rules; this names their source folder.
+SEMGREP_RULES_DIR = os.getenv("SEMGREP_RULES_DIR", "infra/semgrep-rules")
 
 # --- Files -----------------------------------------------------------------
 # Uploaded ZIPs live on a volume shared with the API (read-only for the worker).

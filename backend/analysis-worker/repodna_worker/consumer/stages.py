@@ -32,6 +32,9 @@ from ..detect.frameworks import detect_frameworks
 from ..detect.language import detect_languages
 from ..graph.builder import DependencyGraph, GraphBuilder
 from ..graph.cycles import find_cycles
+from ..intelligence.models import AnalysisContext
+from ..intelligence.registry import ANALYZERS, DEBT, STRENGTH
+from ..intelligence.runner import RunnerContext, run_sections
 from ..metrics.aggregate import build_metrics
 from ..metrics.cyclomatic import compute_file_complexity
 from ..parsing.models import ParsedFile
@@ -142,12 +145,14 @@ class AnalysisStages:
         self._parse_workers = parse_workers if parse_workers is not None else (config.PARSE_WORKERS or None)
         self._repo: Path | None = None
         self._detection: dict[str, Any] | None = None
+        self._result: dict[str, Any] | None = None
 
     # -- stage 1: get the source ------------------------------------------------
     @contextmanager
     def acquire(self, job: dict) -> Iterator[Path]:
         self._repo = None
         self._detection = None
+        self._result = None
         try:
             with self._acquire_source(job) as repo:
                 self._repo = Path(repo)
@@ -155,6 +160,7 @@ class AnalysisStages:
         finally:
             self._repo = None
             self._detection = None
+            self._result = None
 
     # -- stage 2: detect languages and frameworks -------------------------------
     def detect(self, repo: Path) -> dict[str, Any]:
@@ -235,7 +241,7 @@ class AnalysisStages:
         scores: dict[str, float],
     ) -> dict[str, Any]:
         detection = self._detection or {"languages": [], "frameworks": [], "total_files": 0, "total_loc": 0}
-        return assemble(
+        self._result = assemble(
             schema_version=SCHEMA_VERSION,
             job_id=job["job_id"],
             repo_meta={
@@ -254,6 +260,25 @@ class AnalysisStages:
             architecture=architecture,
             scores=scores,
         )
+        return self._result
+
+    # -- after DONE: intelligence sections --------------------------------------
+    def intelligence(self, job: dict, parsed: list[ParsedFile], graph: DependencyGraph) -> None:
+        """Run the Phase 2 analyzers on the already parsed data (nothing is parsed twice)."""
+        detection = self._detection or {"languages": []}
+        context = AnalysisContext(
+            repo_path=self._require_repo(),
+            parsed_files=parsed,
+            graph=graph,
+            core_result=self._result or {},
+            languages=[item["name"] for item in detection["languages"]],
+        )
+        run_sections(
+            RunnerContext(context, job["job_id"]),
+            analyzers=ANALYZERS,
+            strength=STRENGTH,
+            debt=DEBT,
+        )
 
     def _require_repo(self) -> Path:
         if self._repo is None:
@@ -271,6 +296,7 @@ class AnalysisStages:
             detect_architecture=self.detect_architecture,
             compute_scores=self.compute_scores,
             assemble=self.assemble,
+            intelligence=self.intelligence,
         )
 
 

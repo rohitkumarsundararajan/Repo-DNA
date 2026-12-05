@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
+from typing import Callable, Iterator
 from urllib.parse import urlparse
 
 from ..consumer import config
@@ -21,7 +22,8 @@ REPO_DIR_IN_SANDBOX = "/work/repository"
 # "--" stops it from being read as a git option. .git is dropped before copying out.
 _CLONE_SCRIPT = (
     "set -e; "
-    f'git clone --depth 1 --single-branch --no-tags -- "$1" {REPO_DIR_IN_SANDBOX}; '
+    f'git clone --depth {config.CLONE_DEPTH} --single-branch --no-tags -- "$1" {REPO_DIR_IN_SANDBOX}; '
+    f"git -C {REPO_DIR_IN_SANDBOX} rev-parse HEAD; "
     f"rm -rf {REPO_DIR_IN_SANDBOX}/.git"
 )
 
@@ -77,6 +79,17 @@ def _friendly_clone_error(error: SandboxError) -> str:
     return str(error)
 
 
+def _read_commit_sha(container) -> str | None:
+    """The SHA printed by the clone script, or None if it cannot be read."""
+    try:
+        lines = container.logs(stdout=True, stderr=False).decode("ascii", "replace").split()
+    except Exception:
+        log.warning("could not read the cloned commit SHA")
+        return None
+    sha = lines[-1] if lines else ""
+    return sha if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", sha) else None
+
+
 @contextmanager
 def clone_repo(
     repository_url: str,
@@ -84,6 +97,7 @@ def clone_repo(
     docker_client=None,
     dockerfile=None,  # accepted for backward compatibility; the image is prebuilt now
     sandbox: Sandbox | None = None,
+    on_commit: Callable[[str], None] | None = None,
 ) -> Iterator[Path]:
     """Yield a shallow single-branch checkout and remove it when the job ends."""
     url = validate_repo_url(repository_url)
@@ -95,6 +109,9 @@ def clone_repo(
                 ["sh", "-c", _CLONE_SCRIPT, "sh", url], environment=_CLONE_ENV
             ) as container:
                 sandbox.copy_out(container, REPO_DIR_IN_SANDBOX, workspace / "repository")
+                sha = _read_commit_sha(container)
+                if sha and on_commit:
+                    on_commit(sha)
         except SandboxError as error:
             raise SandboxError(_friendly_clone_error(error)) from error
         yield workspace / "repository"
