@@ -93,7 +93,7 @@ def test_gitleaks_options_and_nonzero_exit_are_reported(tmp_path, monkeypatch):
         scan_container.run_scanner(tmp_path, "gitleaks")
 
     command = client.kwargs["command"]
-    for option in ("--no-git", "--report-path", "/dev/stdout", "--redact"):
+    for option in ("--no-git", "--report-path", "-", "--redact"):
         assert option in command
     assert container.removed is True
 
