@@ -120,6 +120,12 @@ SOLID_THRESHOLDS = {
     },
 }
 
+PATTERN_THRESHOLDS = {
+    # A repository or DAO needs a matching class name AND at least 2 data-access methods
+    # (find/get/save/...); a single method is just a helper, not a pattern.
+    "min_crud_methods": 2,
+}
+
 CRITICAL_FILE_RULES = {
     # Imported by 5+ files: a change here ripples widely.
     "min_fan_in": 5,
