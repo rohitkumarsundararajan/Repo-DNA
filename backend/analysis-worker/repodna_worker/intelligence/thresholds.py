@@ -6,7 +6,7 @@ import fnmatch
 import re
 from pathlib import PurePosixPath
 
-ANALYZER_VERSION = "1.0.0"
+ANALYZER_VERSION = "1.1.0"
 
 # Smells, SOLID, duplicate, and orphan analyzers skip these files.
 SKIP_PATTERNS = (
@@ -35,9 +35,27 @@ TEST_FILE_PATTERNS = (
     "*_test.py",
 )
 
-# Filled by the owning analyzer workstreams.
-DOC_THRESHOLDS: dict[str, int | float] = {}
-TEST_THRESHOLDS: dict[str, int | float] = {}
+# Documentation check numbers.
+DOC_THRESHOLDS: dict[str, int | float] = {
+    # Under 300 characters a README cannot explain both purpose and setup.
+    "min_readme_chars": 300,
+    # Fewer than 5% comment lines means intent is rarely explained.
+    "min_comment_density": 0.05,
+    # Bigger text files are skipped, so a hostile repo cannot exhaust memory.
+    "max_text_file_bytes": 512_000,
+    # Enough for any real docs/ folder.
+    "max_doc_files": 200,
+}
+
+# Test mapping numbers (an estimate, never coverage).
+TEST_THRESHOLDS: dict[str, int | float] = {
+    # Findings for untested critical files; more than this is noise.
+    "max_critical_findings": 50,
+    # Matches the summary limit in section.schema.json.
+    "max_untested_listed": 100,
+    # Stops the walk on very large repositories.
+    "max_walked_files": 20_000,
+}
 
 # Smell, SOLID and critical-file numbers (Venky). Every number says why it was chosen.
 # Tune after the real-repo validation (task 10).
