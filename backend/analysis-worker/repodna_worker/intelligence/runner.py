@@ -17,7 +17,7 @@ from .thresholds import is_test_file
 log = logging.getLogger("repodna.intelligence.runner")
 
 ANALYZER_TIMEOUT_SECONDS = config.ANALYZER_TIMEOUT_SECONDS
-MAX_FINDINGS_PER_SECTION = 500
+MAX_FINDINGS_PER_SECTION = config.MAX_FINDINGS_PER_SECTION
 
 # Internal analyzer names are accepted as aliases for older integrations.
 SECTION_NAMES = (
@@ -211,12 +211,21 @@ def _normalize_result(section: str, output: Any) -> SectionResult:
         _apply_safety_adjustments(finding)
         valid_findings.append(finding)
     result.findings = assign_occurrences(valid_findings)
+    if "counts_by_severity" in result.metrics:
+        # Count after the safety adjustments and the cap, so summary and findings agree.
+        counts = dict.fromkeys(Severity, 0)
+        for finding in result.findings:
+            counts[finding.severity.lower()] += 1
+        result.metrics = {**result.metrics, "counts_by_severity": counts}
     return result
 
 
 def _apply_safety_adjustments(finding: Finding) -> None:
+    is_security = finding.category.lower() == "security"
     if is_test_file(finding.file) or _is_fixture_path(finding.file):
         finding.confidence = "low"
+        if is_security:
+            finding.severity = _one_level_down(finding.severity.lower())
     elif isinstance(finding.confidence, (int, float)):
         finding.confidence = (
             "high" if finding.confidence >= 0.8
@@ -224,11 +233,16 @@ def _apply_safety_adjustments(finding: Finding) -> None:
             else "low"
         )
 
-    is_security = finding.category.lower() == "security"
     if finding.severity.lower() == "critical" and not (
         is_security and finding.confidence == "high"
     ):
         finding.severity = "high"
+
+
+def _one_level_down(severity: str) -> str:
+    if severity not in Severity:
+        return severity
+    return Severity[min(Severity.index(severity) + 1, len(Severity) - 1)]
 
 
 def _unsupported_reason(ctx: AnalysisContext, analyzer: Any) -> str | None:

@@ -14,7 +14,8 @@ from math import ceil
 from pathlib import Path
 from typing import Iterable
 
-from ..detect.language import IGNORED_DIRS
+from ..consumer import config
+from ..detect.language import IGNORED_DIRS, skip_noise
 from .models import ParsedFile
 from .parser import EXTENSION_GRAMMARS, parse_file
 
@@ -32,9 +33,20 @@ def _discover_files(root: Path) -> list[Path]:
         dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS)
         for filename in sorted(filenames):
             path = Path(dirpath) / filename
-            if path.suffix.lower() in EXTENSION_GRAMMARS and not path.is_symlink():
-                found.append(path)
+            if path.suffix.lower() not in EXTENSION_GRAMMARS or path.is_symlink():
+                continue
+            if skip_noise(path.relative_to(root).as_posix()) or _too_large(path):
+                continue
+            found.append(path)
     return found
+
+
+def _too_large(path: Path) -> bool:
+    try:
+        # Twice the limit: the parser applies the exact limit after normalising line endings.
+        return path.stat().st_size > 2 * config.MAX_SOURCE_FILE_BYTES
+    except OSError:
+        return True
 
 
 def _chunk_paths(paths: list[str], workers: int) -> list[list[str]]:
