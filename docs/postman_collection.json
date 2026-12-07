@@ -301,6 +301,190 @@
                                                   "type":  "bearer"
                                               }
                                  }
+                 },
+                 {
+                     "name":  "13. Worker: section smell RUNNING",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "X-Internal-Key",
+                                                        "value":  "{{internalKey}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{baseUrl}}/internal/jobs/{{jobId}}/sections/smell",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\"status\":\"RUNNING\"}"
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "14. Worker: send smell section (sample fixture)",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "X-Internal-Key",
+                                                        "value":  "{{internalKey}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{baseUrl}}/internal/jobs/{{jobId}}/sections/smell",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n  \"section\": \"smell\",\r\n  \"status\": \"OK\",\r\n  \"duration_ms\": 420,\r\n  \"summary\": {\r\n    \"counts_by_rule\": {\"SMELL_GOD_CLASS\": 1, \"SMELL_LONG_METHOD\": 1, \"SMELL_ORPHAN_FILE\": 1, \"SMELL_FEATURE_ENVY\": 1}\r\n  },\r\n  \"findings\": [\r\n    {\"fingerprint\": \"ec8bc39a095591499114ed5aeed6299396a1f7f4\", \"category\": \"smell\", \"rule_id\": \"SMELL_GOD_CLASS\", \"severity\": \"medium\", \"confidence\": \"high\", \"file\": \"src/services/order_service.py\", \"line_start\": 10, \"line_end\": 210, \"symbol\": \"OrderService\", \"message\": \"God class\", \"evidence\": {\"methods\": 24, \"attributes\": 15, \"threshold_methods\": 20}},\r\n    {\"fingerprint\": \"36930b15400c0c74d0c3b80a6c33a913c5188af4\", \"category\": \"smell\", \"rule_id\": \"SMELL_LONG_METHOD\", \"severity\": \"medium\", \"confidence\": \"high\", \"file\": \"src/services/order_service.py\", \"line_start\": 40, \"line_end\": 120, \"symbol\": \"create_order\", \"message\": \"Long method\", \"evidence\": {\"loc\": 81, \"threshold\": 50}},\r\n    {\"fingerprint\": \"ae7ceecfd2b2ce07e802b5445235ab82477ae9be\", \"category\": \"smell\", \"rule_id\": \"SMELL_ORPHAN_FILE\", \"severity\": \"low\", \"confidence\": \"medium\", \"file\": \"src/utils/legacy.py\", \"line_start\": null, \"line_end\": null, \"symbol\": \"\", \"message\": \"Possibly unused file\", \"evidence\": {\"imported_by\": 0}},\r\n    {\"fingerprint\": \"c0d0c2060986ae91c28098ce45876b67b18d4460\", \"category\": \"smell\", \"rule_id\": \"SMELL_FEATURE_ENVY\", \"severity\": \"low\", \"confidence\": \"low\", \"file\": \"src/routes/orders.py\", \"line_start\": 22, \"line_end\": 40, \"symbol\": \"build_summary\", \"message\": \"Possible feature envy\", \"evidence\": {\"foreign_accesses\": 7}}\r\n  ]\r\n}\r\n"
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "15. Stages",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{baseUrl}}/jobs/{{jobId}}/stages",
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "16. Findings (default)",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{baseUrl}}/jobs/{{jobId}}/findings?page=0\u0026page_size=50",
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "17. Findings (smell, include low confidence)",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{baseUrl}}/jobs/{{jobId}}/findings?category=smell\u0026include_low=true",
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "18. Debt",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{baseUrl}}/jobs/{{jobId}}/debt",
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "19. Section summary (test)",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{baseUrl}}/jobs/{{jobId}}/sections/test",
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{token}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "20. Worker: fingerprint LOOKUP",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "X-Internal-Key",
+                                                        "value":  "{{internalKey}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{baseUrl}}/internal/jobs/{{jobId}}/fingerprint",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\"repo_url\":\"https://github.com/repodna-demo/mini-flask-shop\",\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"analyzer_version\":\"1.1.0\",\"LOOKUP\":\"LOOKUP\"}"
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "21. Worker: fingerprint CLONED",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "X-Internal-Key",
+                                                        "value":  "{{internalKey}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{baseUrl}}/internal/jobs/{{jobId}}/fingerprint",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\"repo_url\":\"https://github.com/repodna-demo/mini-flask-shop\",\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"analyzer_version\":\"1.1.0\",\"CLONED\":\"CLONED\"}"
+                                              }
+                                 }
                  }
              ]
 }

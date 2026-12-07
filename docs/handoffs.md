@@ -114,7 +114,7 @@ All endpoints except `/auth/**` need the header `Authorization: Bearer <jwt>`. U
 
 ### Common error responses
 
-Errors share one JSON shape (`ApiError`). Status codes used: `400`, `401`, `403`, `404`, `409`, `500`.
+Errors share one JSON shape (`ApiError`). Status codes used: `400`, `401`, `403`, `404`, `409`, `429`, `500`.
 
 A Postman collection with all of the above is in `docs/postman_collection.json`.
 
@@ -236,6 +236,101 @@ Used for the limits task, the real-repo validation and the end-to-end run. Fill 
 | Small (Python) | https://github.com/pallets/itsdangerous | not measured | not measured |
 | Medium (JavaScript) | https://github.com/expressjs/express | not measured | not measured |
 | Large (TypeScript) | https://github.com/nestjs/nest | not measured | not measured |
+
+## Phase 2 internal endpoints
+
+Same `X-Internal-Key` rule as section 5. Exact bodies and responses: `contract/api_responses.md`.
+
+| Method and path | Body | Result |
+|---|---|---|
+| `POST /internal/jobs/{id}/sections/{section}` | `{"status": "RUNNING"}` or a full payload (`contract/section.schema.json`) | `200` with `{job_id, section, status}` |
+| `POST /internal/jobs/{id}/fingerprint` | `{repo_url, commit_sha, analyzer_version, stage}` with stage `LOOKUP` or `CLONED` | `200` with `{"result": "HIT"}` or `{"result": "MISS"}` |
+
+| Case | Response |
+|---|---|
+| Missing or wrong key | `401` |
+| Unknown job | `404` |
+| Unknown section, invalid payload, unknown `rule_id`, more than `MAX_FINDINGS_PER_SECTION` findings, `section` in the body differs from the URL | `400` |
+| Section posted for a `FAILED` job | `409` |
+| Fingerprint call for a job that is already `DONE` or `FAILED` | `409` |
+
+Sections never change `jobs.status`. Posting the same section again replaces it, so a retry is safe.
+
+## Phase 2 public endpoints
+
+Same rules as section 6 (JWT, owner only, another user gets `404`, bad uuid `400`).
+
+| Method and path | Returns |
+|---|---|
+| `GET /jobs/{id}/stages` | Progress of the 9 sections: `sections_complete`, `sections_total`, and each section's status, reason and duration |
+| `GET /jobs/{id}/findings` | One page of findings. Query: `category`, `severity`, `file` (exact), `include_low` (default false), `page` (from 0), `page_size` (default 50, max 200). Worst severity first |
+| `GET /jobs/{id}/debt` | Debt status and score, breakdown and top files (score is null until the debt section is OK or PARTIAL) |
+| `GET /jobs/{id}/sections/{section}` | Status and summary of one section (all 9) |
+
+Additions to existing endpoints: `GET /jobs/{id}` has `sections_complete`, `sections_total` and `partial`; `GET /jobs/{id}/dashboard` has `debt`; `POST /jobs` can answer `429` (see Submit limits).
+
+A job that finished before Phase 2 has no section rows: `sections_total` is 0, so the frontend stops polling.
+
+## Section handshake
+
+1. The worker posts the core result. The API saves it, marks the job `DONE` and creates 9 section rows as `PENDING` in the same transaction. The core dashboard can be shown now.
+2. For each analyzer the worker posts `{"status": "RUNNING"}`, then the full section payload (`OK`, `PARTIAL`, `SKIPPED` or `FAILED`). Order: analyzers first, then `strength`, then `debt` last.
+3. The frontend polls `GET /jobs/{id}/stages` until `sections_complete` equals `sections_total`, and reads each panel from `/findings` and `/sections/{section}`.
+4. A section still `PENDING` or `RUNNING` after `INTELLIGENCE_TIMEOUT_MINUTES` becomes `FAILED` with reason `section_timeout`. The job stays `DONE`. A late result from the worker still replaces that failure.
+5. Repository-level findings (strengths, missing README) use `file` "" and `symbol` "" with `line_start` and `line_end` null.
+
+## Analysis cache
+
+Identical public repositories are not analysed twice.
+
+- **Key:** normalised `repo_url` (lowercase, no trailing slash, no `.git`) plus `commit_sha` plus `analyzer_version`. Bump `ANALYZER_VERSION` whenever analyzer logic, thresholds or rules change, so old results stop matching.
+- **LOOKUP** (before cloning): `commit_sha` is required. The worker gets it without a full clone, for example with `git ls-remote <url> HEAD` inside the sandbox. If it cannot, it skips LOOKUP and only sends `CLONED`.
+- **HIT:** the API copies the result, file metrics, scores, sections, findings and debt of the earlier job to this job, marks it `DONE` and returns `{"result": "HIT"}`. The worker must stop and post nothing more for that job (further posts get `409`).
+- **CLONED** (after cloning): the worker sends `git rev-parse HEAD` and the API stores it with the analyzer version on the job. It always answers `MISS`. This is what makes a later identical request hit.
+- **Only reused:** results where all 9 sections are `OK`, from `git` jobs. ZIP jobs and private repositories are never cached.
+- `CACHE_ENABLED=false` makes every LOOKUP answer `MISS`.
+- A cache hit still counts as a submitted job for the hourly limit but not as an active job.
+
+## Contract files and their copies
+
+Change the source, then run the sync. A check script and a test compare the copies.
+
+| File | Source | Copy |
+|---|---|---|
+| `section.schema.json` | `contract/` | `backend/api-service/src/main/resources/contract/` |
+| `rules_catalog.json` | `contract/` | `backend/api-service/src/main/resources/contract/` |
+| `api_responses.md` | `contract/` | none (documentation only) |
+
+Check: `python contract/check_contract.py`. Sync: `python contract/check_contract.py --sync`. Sample sections for tests are in `contract/fixtures/sample_sections/`.
+
+## Phase 2 environment variables
+
+All optional; the value shown is the default. Names are listed in `infra/.env.example`.
+
+| Variable | Used by | Default | Purpose |
+|---|---|---|---|
+| `INTELLIGENCE_TIMEOUT_MINUTES` | API | 10 | Age after which an open section becomes `FAILED` |
+| `MAX_FINDINGS_PER_SECTION` | API, worker | 500 | Findings kept per section |
+| `CACHE_ENABLED` | API, worker | true | Turns the analysis cache on or off |
+| `MAX_ACTIVE_JOBS_PER_USER` | API | 3 | Jobs a user may have being analysed at once |
+| `SUBMIT_RATE_LIMIT_PER_HOUR` | API | 20 | Jobs a user may submit per hour |
+| `SEMGREP_RULES_DIR` | Worker | `infra/semgrep-rules` | Security rules folder |
+| `SCAN_TIMEOUT_SECONDS` | Worker | 60 | Time limit of one scanner run |
+| `CLONE_DEPTH` | Worker | 1 | Depth of `git clone` |
+| `ANALYZER_TIMEOUT_SECONDS` | Worker | 120 | Time limit of one analyzer |
+| `SCANNER_IMAGE` | Worker | `repodna-scanner:latest` | Scanner image |
+
+## End-to-end checklist
+
+Run with the whole stack up (`cd infra`, `docker compose up --build`) and tick each line. The timing table above is filled in during this run.
+
+- [ ] Seeded repository: the core dashboard shows first, then `GET /jobs/{id}/stages` counts up to 9 of 9 and every panel fills in.
+- [ ] Kill the worker during the sections (`docker compose kill analysis-worker`): after `INTELLIGENCE_TIMEOUT_MINUTES` the open sections are `FAILED` with `section_timeout` and the job is still `DONE`.
+- [ ] No secret anywhere: submit the seeded repository with its fake secret, then search the database (`evidence` and `message` columns of `findings`) and the container logs for the secret text. Both must be empty.
+- [ ] Scanner has no network: start the scanner image with network disabled and confirm an outgoing request fails.
+- [ ] Timings of the three repositories in the table above are filled in.
+- [ ] Cache: submit the same public repository twice; the second job is `DONE` within a few seconds and shows the same findings.
+- [ ] Limits: submit 4 jobs quickly; the 4th answers `429` with `Retry-After`.
 
 ## 10. Open items
 
