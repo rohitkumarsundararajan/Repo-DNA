@@ -126,6 +126,48 @@ PATTERN_THRESHOLDS = {
     "min_crud_methods": 2,
 }
 
+# Technical debt score (task 7). Every number says why it was chosen; tune after the real-repo validation.
+DEBT_THRESHOLDS = {
+    # Penalty points per finding severity; confidence then scales them (low confidence counts for nothing).
+    "severity_points": {"info": 0, "low": 1, "medium": 3, "high": 6, "critical": 10},
+    "confidence_weight": {"high": 1.0, "medium": 0.5, "low": 0.0},
+    # A category reaches 0 at this many penalty points per source file ...
+    "zero_at_points_per_file": 2.0,
+    # ... and repos with fewer files than this are treated as this size, so tiny repos do not collapse.
+    "min_files": 10,
+    # Share of the overall score per category (adds up to 100).
+    "category_weights": {
+        "architecture": 25, "complexity": 20, "duplication": 15,
+        "testing": 15, "dependencies": 15, "documentation": 10,
+    },
+    # Phase 1 structure problems count as penalty points in the architecture category.
+    "cycle_points": 6,
+    "violation_points": 3,
+    "dependencies": {
+        # No lockfile for an ecosystem that has a manifest (at most 2 ecosystems count).
+        "missing_lockfile": 10,
+        "max_missing_lockfile": 20,
+        # Deduction when every dependency is unpinned (scaled by the unpinned share).
+        "unpinned_max": 20,
+        # 1 point per 10 direct dependencies above 50, up to 10.
+        "count_free": 50,
+        "count_per_point": 10,
+        "count_max": 10,
+    },
+    "top_files": {
+        "limit": 10,
+        # A file's findings reach full weight at 12 points (about four medium findings),
+        # its cyclomatic complexity at 30 and its fan-in at 10.
+        "points_cap": 12,
+        "cyclomatic_cap": 30,
+        "fan_in_cap": 10,
+        "weights": {"findings": 0.5, "complexity": 0.3, "fan_in": 0.2},
+        # A file with no findings is still listed from these levels.
+        "min_cyclomatic": 15,
+        "min_fan_in": 5,
+    },
+}
+
 CRITICAL_FILE_RULES = {
     # Imported by 5+ files: a change here ripples widely.
     "min_fan_in": 5,
