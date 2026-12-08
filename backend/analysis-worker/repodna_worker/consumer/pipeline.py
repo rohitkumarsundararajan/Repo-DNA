@@ -29,6 +29,7 @@ from typing import Any, Callable, ContextManager, Iterator
 import requests
 from jsonschema import Draft202012Validator
 
+from ..intelligence.thresholds import ANALYZER_VERSION
 from ..sandbox.resource_limits import validate_repository
 from . import config
 
@@ -93,6 +94,7 @@ class Stages:
     compute_scores: Callable[[Any, Any, Any, Any], Any]  # graph, cycles, architecture, metrics -> scores
     assemble: Callable[[dict, Any, Any, Any, Any, Any], dict]  # job, graph, cycles, architecture, metrics, scores -> result
     intelligence: Callable[[dict, list, Any], Any] = _stub_intelligence  # job, parsed_files, graph
+    commit_sha: Callable[[str], str | None] = lambda repo_url: None  # repo_url -> newest commit or None
 
     @classmethod
     def stubs(cls) -> "Stages":
@@ -163,7 +165,18 @@ class ApiClient:
     def post_result(self, job_id: str, result: dict) -> None:
         self._post(f"/internal/jobs/{job_id}/result", result)
 
-    def _post(self, path: str, body: dict) -> None:
+    def post_fingerprint(
+        self, job_id: str, repo_url: str | None, commit_sha: str, analyzer_version: str, stage: str
+    ) -> str | None:
+        """Returns "HIT" or "MISS". Sends only the URL, a commit id and the version."""
+        resp = self._post(
+            f"/internal/jobs/{job_id}/fingerprint",
+            {"repo_url": repo_url, "commit_sha": commit_sha,
+             "analyzer_version": analyzer_version, "stage": stage},
+        )
+        return resp.json().get("result") if resp is not None else None
+
+    def _post(self, path: str, body: dict):
         url = self._base_url + path
         last_exc: Exception | None = None
         for attempt in range(1, self._attempts + 1):
@@ -171,7 +184,7 @@ class ApiClient:
                 resp = self._session.post(url, json=body, timeout=self._timeout)
                 if resp.status_code < 500:
                     resp.raise_for_status()  # 4xx is not retried
-                    return
+                    return resp
                 last_exc = requests.HTTPError(f"{resp.status_code} from {path}")
             except requests.HTTPError:
                 raise
@@ -228,6 +241,11 @@ class Pipeline:
 
                 step("status:running", self._api.post_status, job_id, "RUNNING")
 
+                # Stage 0: an identical, already analysed commit is copied by the API.
+                if step("cache", self.stage_zero, job):
+                    log.info("job_id=%s served from the analysis cache", job_id)
+                    return
+
                 # ExitStack guarantees sandbox cleanup, even when a later stage raises.
                 with ExitStack() as stack:
                     parsed, graph = self.run_core(job, stack, step)
@@ -253,6 +271,7 @@ class Pipeline:
         """Run the existing result-producing pipeline and post the core result."""
         job_id = job["job_id"]
         repo = stack.enter_context(step("sandbox", self._stages.acquire, job))
+        step("fingerprint", self._post_cloned, job)
         step("limits", validate_repository, repo)
         detection = step("detect", self._stages.detect, repo)
         parsed = step("parse", self._stages.parse, repo, detection)
@@ -271,6 +290,38 @@ class Pipeline:
     def run_intelligence(self, job: dict, parsed: list, graph: Any) -> None:
         """Run intelligence after core completion using the original parsed inputs."""
         self._stages.intelligence(job, parsed, graph)
+
+    # -- stage 0: fingerprint and cache --------------------------------------------
+
+    @staticmethod
+    def _cacheable(job: dict) -> bool:
+        return config.CACHE_ENABLED and job.get("source_type") == "git"
+
+    def stage_zero(self, job: dict) -> bool:
+        """True when the API answered HIT. Any problem counts as a MISS and never fails the job."""
+        if not self._cacheable(job):
+            return False
+        try:
+            sha = self._stages.commit_sha(job["repo_url"])
+            if not sha:
+                return False
+            answer = self._api.post_fingerprint(
+                job["job_id"], job["repo_url"], sha, ANALYZER_VERSION, "LOOKUP"
+            )
+            return answer == "HIT"
+        except Exception as exc:
+            log.warning("job_id=%s cache lookup skipped: %s", job.get("job_id"), type(exc).__name__)
+            return False
+
+    def _post_cloned(self, job: dict) -> None:
+        """Tell the API which commit was really cloned (the only value ever used as a key)."""
+        sha = job.get("commit_sha")
+        if not sha or not self._cacheable(job):
+            return
+        try:
+            self._api.post_fingerprint(job["job_id"], job.get("repo_url"), sha, ANALYZER_VERSION, "CLONED")
+        except Exception as exc:
+            log.warning("job_id=%s could not record the cloned commit: %s", job.get("job_id"), type(exc).__name__)
 
     # -- helpers -----------------------------------------------------------
 
