@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Iterator
 
 from ..consumer import config
-from .clone import clone_repo
+from .clone import clone_repo, zip_sha256
 from .zip_extract import UnsafeZipError, extract_zip
 
 
@@ -50,6 +50,10 @@ def acquire_source(job: dict) -> Iterator[Path]:
         with clone_repo(job["repo_url"], on_commit=remember) as path:
             yield path
     elif source_type == "zip":
+        try:
+            job["zip_sha256"] = zip_sha256(job["zip_path"])
+        except OSError:
+            pass  # the extraction below reports the real problem
         with _extract_upload(job["zip_path"]) as path:
             yield path
     else:

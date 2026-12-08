@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 import shutil
@@ -77,6 +78,33 @@ def _friendly_clone_error(error: SandboxError) -> str:
     if "could not resolve host" in text or "unable to access" in text:
         return "The repository host could not be reached; try again later"
     return str(error)
+
+
+_LS_REMOTE_SCRIPT = 'set -e; git ls-remote -- "$1" HEAD'
+_SHA_PATTERN = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
+def get_commit_sha(repository_url: str, *, sandbox: Sandbox | None = None) -> str | None:
+    """Newest commit of the default branch, asked with `git ls-remote` inside the sandbox.
+
+    Never runs on the host and never raises for a missing answer: None means "unknown".
+    """
+    url = validate_repo_url(repository_url)
+    sandbox = sandbox or Sandbox()
+    with sandbox.run(["sh", "-c", _LS_REMOTE_SCRIPT, "sh", url], environment=_CLONE_ENV) as container:
+        raw = container.logs(stdout=True, stderr=False)
+    text = raw.decode("ascii", "replace") if isinstance(raw, bytes) else str(raw)
+    first = text.split()[0] if text.split() else ""
+    return first if _SHA_PATTERN.fullmatch(first) else None
+
+
+def zip_sha256(path: str | Path) -> str:
+    """SHA-256 of an uploaded ZIP, read in chunks."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _read_commit_sha(container) -> str | None:

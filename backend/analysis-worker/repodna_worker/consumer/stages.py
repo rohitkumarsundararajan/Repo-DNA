@@ -40,6 +40,7 @@ from ..metrics.cyclomatic import compute_file_complexity
 from ..parsing.models import ParsedFile
 from ..parsing.runner import parse_repository
 from ..sandbox.acquire import acquire_source
+from ..sandbox.clone import get_commit_sha
 from . import config
 from .pipeline import Stages
 
@@ -297,6 +298,7 @@ class AnalysisStages:
             compute_scores=self.compute_scores,
             assemble=self.assemble,
             intelligence=self.intelligence,
+            commit_sha=get_commit_sha,
         )
 
 

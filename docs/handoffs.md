@@ -229,7 +229,7 @@ Sections still open after `INTELLIGENCE_TIMEOUT_MINUTES` (10) become `FAILED` wi
 
 ## Timing repos
 
-Used for the limits task, the real-repo validation and the end-to-end run. Fill in the times after running them in compose.
+Used for the limits task, the real-repo validation and the end-to-end run. Fill in the times with `python scripts/time_repos.py` while the stack is running.
 
 | Size | Repository | Core result | All sections |
 |---|---|---|---|
@@ -284,7 +284,8 @@ A job that finished before Phase 2 has no section rows: `sections_total` is 0, s
 Identical public repositories are not analysed twice.
 
 - **Key:** normalised `repo_url` (lowercase, no trailing slash, no `.git`) plus `commit_sha` plus `analyzer_version`. Bump `ANALYZER_VERSION` whenever analyzer logic, thresholds or rules change, so old results stop matching.
-- **LOOKUP** (before cloning): `commit_sha` is required. The worker gets it without a full clone, for example with `git ls-remote <url> HEAD` inside the sandbox. If it cannot, it skips LOOKUP and only sends `CLONED`.
+- **LOOKUP** (before cloning): `commit_sha` is required. The worker gets it without a full clone, for example with `git ls-remote <url> HEAD` inside the sandbox. If it cannot, it skips LOOKUP and only sends `CLONED`. The worker does this in `pipeline.py` (`stage_zero`); any error counts as a MISS and never fails the job.
+- ZIP jobs: the worker computes the ZIP's sha256 but the API does not store it yet, so it is only kept on the job in memory.
 - **HIT:** the API copies the result, file metrics, scores, sections, findings and debt of the earlier job to this job, marks it `DONE` and returns `{"result": "HIT"}`. The worker must stop and post nothing more for that job (further posts get `409`).
 - **CLONED** (after cloning): the worker sends `git rev-parse HEAD` and the API stores it with the analyzer version on the job. It always answers `MISS`. This is what makes a later identical request hit.
 - **Only reused:** results where all 9 sections are `OK`, from `git` jobs. ZIP jobs and private repositories are never cached.
