@@ -16,3 +16,17 @@ rules:
       - metavariable-regex:
           metavariable: $METHOD
           regex: "^(execute|executemany|query|raw|exec)$"
+
+  - id: SECURITY_SQL_INJECTION_FSTRING
+    languages:
+      - python
+    severity: WARNING
+    message: "potential SQL injection from query text built with an f-string."
+    metadata:
+      category: security
+      rule_id: SECURITY_SQL_INJECTION
+    patterns:
+      - pattern: $DB.$METHOD(f"...{$VALUE}...", ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: "^(execute|executemany|query|raw|exec)$"

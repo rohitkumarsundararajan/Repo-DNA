@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {"section": "smell", "rule_id": "SMELL_GOD_CLASS", "file": "models/account.py"},
+    {"section": "smell", "rule_id": "SMELL_LONG_METHOD", "file": "services/order_service.py"},
+    {"section": "smell", "rule_id": "SMELL_LONG_PARAM_LIST", "file": "services/order_service.py"},
+    {"section": "smell", "rule_id": "SMELL_LONG_PARAM_LIST", "file": "web/cart.js"},
+    {"section": "smell", "rule_id": "SMELL_ORPHAN_FILE", "file": "utils/legacy_helper.py"},
+    {"section": "duplicate", "rule_id": "DUPLICATE_FUNCTION_EXACT", "file": "utils/price.py"},
+    {"section": "duplicate", "rule_id": "DUPLICATE_FUNCTION_EXACT", "file": "utils/invoice.py"},
+    {"section": "test", "rule_id": "TEST_UNTESTED_CRITICAL_FILE", "file": "services/order_service.py"},
+    {"section": "doc", "rule_id": "DOC_README_CONFIG_MISMATCH", "file": "README.md"}
+  ],
+  "security_findings": [
+    {"section": "security", "rule_id": "SECURITY_HARDCODED_SECRET", "file": "config/secrets.py"},
+    {"section": "security", "rule_id": "SECURITY_SQL_INJECTION", "file": "repositories/order_repository.py"},
+    {"section": "security", "rule_id": "SECURITY_SQL_INJECTION", "file": "web/db.js"}
+  ]
+}

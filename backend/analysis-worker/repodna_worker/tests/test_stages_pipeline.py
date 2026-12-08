@@ -85,6 +85,8 @@ def write_repo(root: Path, files: dict) -> Path:
 
 def run_job(repo: Path, monkeypatch):
     monkeypatch.setattr(config, "INTERNAL_API_KEY", "test-key")
+    monkeypatch.setattr("repodna_worker.consumer.api_client.post_section", lambda *args: None)
+    monkeypatch.setattr("repodna_worker.consumer.api_client.post_section_running", lambda *args: None)
 
     @contextmanager
     def local_source(job):
@@ -149,6 +151,8 @@ def test_repo_over_limit_fails_before_analysis(tmp_path, monkeypatch):
 
 def test_acquire_failure_is_reported_as_failed(monkeypatch):
     monkeypatch.setattr(config, "INTERNAL_API_KEY", "test-key")
+    monkeypatch.setattr("repodna_worker.consumer.api_client.post_section", lambda *args: None)
+    monkeypatch.setattr("repodna_worker.consumer.api_client.post_section_running", lambda *args: None)
 
     @contextmanager
     def broken(job):
